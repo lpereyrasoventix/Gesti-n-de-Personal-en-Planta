@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Soventix – Gestión de Personal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--pri:#10b981;--pri-l:#ecfdf5;--pri-d:#059669;--blu:#3b82f6;--blu-l:#eff6ff;--red:#ef4444;--red-l:#fef2f2;--yel:#f59e0b;--yel-l:#fffbeb;--bg:#fafbfc;--sf:#fff;--bd:#e5e7eb;--tx:#111827;--t2:#6b7280;--t3:#9ca3af;--r:14px;--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.16,1,.3,1);--sb-full:262px;--sb-mini:62px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+@media(min-width:769px){body{zoom:1.25}}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+.app{display:flex;min-height:100vh;overflow-x:hidden;width:100%}
+/* ── Sidebar ── */
+.sb{width:var(--sb-full);background:#fafafa;border-right:1px solid rgba(0,0,0,.06);position:fixed;top:0;left:0;bottom:0;z-index:200;display:flex;flex-direction:column;transition:width .35s var(--ease);overflow:hidden}
+.sb.mini{width:var(--sb-mini)}
+.sb-top{padding:20px 22px;display:flex;align-items:center;gap:12px;min-height:64px;overflow:hidden}
+.sb.mini .sb-top{justify-content:center;padding:16px 0}
+.sb-logo-mini{width:26px;height:26px;border-radius:6px;object-fit:contain;flex-shrink:0}
+.sb-logo-full{height:28px;object-fit:contain;flex-shrink:0;max-width:180px}
+.sb.mini .sb-logo-full{display:none}
+.sb:not(.mini) .sb-logo-mini{display:none}
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 14px}
+.sb.mini .sb-nav{padding:0;display:flex;flex-direction:column;align-items:center}
+.sb-gap{height:6px}
+.sb-section{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;padding:14px 12px 4px;white-space:nowrap;overflow:hidden}
+.sb.mini .sb-section{display:none}
+.sb-btn{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--t2);font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:color .2s,background .2s;white-space:nowrap;overflow:hidden;position:relative}
+.sb-btn:hover{color:var(--tx);background:rgba(0,0,0,.03)}
+.sb-btn.on{color:var(--pri-d);font-weight:600;background:var(--pri-l);box-shadow:inset 3px 0 0 var(--pri-d)}
+.sb.mini .sb-btn{padding:14px 0;display:flex;align-items:center;justify-content:center;width:var(--sb-mini)}
+.sb-btn svg{width:18px;height:18px;flex-shrink:0;stroke-width:1.6;fill:none;stroke:currentColor}
+.sb-btn-label{white-space:nowrap;transition:opacity .2s}
+.sb.mini .sb-btn-label{opacity:0;width:0;overflow:hidden}
+.sb.mini .sb-btn:hover{background:rgba(0,0,0,.04)}
+#sbTip{position:fixed;background:rgba(17,24,39,.85);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:99999}
+.sb-ft{padding:16px 18px;border-top:1px solid rgba(0,0,0,.05);overflow:hidden;transition:opacity .2s}
+.sb-ft label{font-size:11px;font-weight:500;color:var(--t3);display:block;margin-bottom:6px}
+.sb-ft select{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:13px;outline:none}
+.sb.mini .sb-ft{opacity:0;pointer-events:none;padding:0;height:0;border:none}
+.sb-ov{display:none;position:fixed;inset:0;z-index:199;background:rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+.sb.mob~.sb-ov{display:block}
+/* ── Main ── */
+.mn{margin-left:var(--sb-full);flex:1;min-height:100vh;transition:margin-left .35s var(--ease)}
+.mn.mini{margin-left:var(--sb-mini)}
+.hd{height:56px;background:rgba(250,251,252,.9);backdrop-filter:blur(16px);display:flex;align-items:center;gap:14px;padding:0 32px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.hd-tog{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:none;display:flex;align-items:center;justify-content:center}
+.hd-tog:hover{background:rgba(0,0,0,.03)}
+.hd-tog svg{width:17px;height:17px;stroke:var(--t2);stroke-width:1.5;fill:none}
+.hd-t{flex:1;font-size:15px;font-weight:600}
+.hd-r{font-size:11px;font-weight:600;color:#fff;background:var(--pri-d);padding:4px 12px;border-radius:100px}
+.pg{padding:40px 48px;max-width:100%;animation:fadeUp .3s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;border:none;transition:all .2s;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.b-p{background:var(--tx);color:#fff}.b-p:hover{background:#1f2937}
+.b-s{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--bd)}.b-s:hover{background:#f9fafb}
+.b-g{background:none;color:var(--t2)}.b-g:hover{color:var(--tx)}
+.b-d{background:var(--red-l);color:var(--red)}.b-d:hover{background:#fee2e2}
+.b-sm{padding:8px 16px;font-size:13px}.b-xs{padding:5px 11px;font-size:12px}
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:3px 12px;border-radius:100px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.bg-g{background:var(--pri-l);color:var(--pri-d)}.bg-b{background:var(--blu-l);color:#1d4ed8}.bg-r{background:var(--red-l);color:var(--red)}.bg-y{background:var(--yel-l);color:#92400e}.bg-gr{background:#f3f4f6;color:var(--t2)}.bg-pu{background:#f5f3ff;color:#6d28d9}
+/* ── Avatar ── */
+.av{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.c1{background:linear-gradient(135deg,#10b981,#059669)}.c2{background:linear-gradient(135deg,#3b82f6,#2563eb)}.c3{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}.c4{background:linear-gradient(135deg,#f59e0b,#d97706)}.c5{background:linear-gradient(135deg,#06b6d4,#0891b2)}.c6{background:linear-gradient(135deg,#ef4444,#dc2626)}.c7{background:linear-gradient(135deg,#f97316,#ea580c)}
+/* ── Card / Table ── */
+.card{background:var(--sf);border-radius:var(--r);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);overflow:hidden}
+.card-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse}
+thead th{padding:13px 20px;text-align:left;font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid rgba(0,0,0,.05);white-space:nowrap}
+tbody td{padding:15px 20px;font-size:14px;border-bottom:1px solid rgba(0,0,0,.03)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:rgba(0,0,0,.015)}
+/* ── Overlays / Modals ── */
+.ov{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.25);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+@media(max-width:768px){.ov{align-items:flex-end;padding:0}.ov#oC{align-items:center;padding:16px}}
+.md{background:var(--sf);width:100%;max-width:600px;border-radius:20px;max-height:90vh;overflow-y:auto;animation:mIn .3s var(--spring);box-shadow:0 24px 48px rgba(0,0,0,.14)}
+.mdw{max-width:740px}
+@keyframes mIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.md{animation:slideUp .32s var(--spring);max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;margin-top:auto}.mdw{max-width:100%}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.md-h{display:flex;align-items:center;justify-content:space-between;padding:22px 28px;border-bottom:1px solid rgba(0,0,0,.05);position:sticky;top:0;background:var(--sf);z-index:1;border-radius:20px 20px 0 0}
+.md-t{font-size:17px;font-weight:700}
+.md-x{width:34px;height:34px;border-radius:50%;border:none;background:none;color:var(--t3);font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.md-x:hover{background:rgba(0,0,0,.05)}
+.md-b{padding:24px 28px}
+.md-f{padding:16px 28px;border-top:1px solid rgba(0,0,0,.05);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--sf)}
+/* ── Forms ── */
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.fl{font-size:12px;font-weight:500;color:var(--t2)}.fl em{color:var(--red);font-style:normal}
+.fc{padding:11px 14px;border:1px solid var(--bd);border-radius:10px;font-size:14px;color:var(--tx);background:var(--sf);outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fc:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgba(16,185,129,.1)}
+textarea.fc{resize:vertical;min-height:60px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sep{border:none;border-top:1px solid rgba(0,0,0,.06);margin:22px 0}
+.sep-t{font-size:14px;font-weight:600;margin-bottom:3px}
+.sep-s{font-size:12px;color:var(--t3);margin-bottom:0}
+/* ── Profile grid ── */
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:20px}
+.ic{background:#f9fafb;border-radius:12px;padding:14px 16px}
+.ic label{font-size:11px;font-weight:500;color:var(--t3);display:block;margin-bottom:3px}
+.ic span{font-size:13px;font-weight:600;word-break:break-word}
+/* ── Tabs ── */
+.tabs{display:flex;gap:0;margin-bottom:24px;border-bottom:1px solid rgba(0,0,0,.06);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:11px 22px;font-size:14px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--tx);border-color:var(--tx);font-weight:600}
+/* ── List rows ── */
+.row{display:flex;align-items:center;gap:14px;padding:13px 20px}
+.row:hover{background:rgba(0,0,0,.015)}
+/* ── Banners ── */
+.ban{border-radius:14px;padding:18px 20px;margin-bottom:20px;display:flex;align-items:flex-start;gap:14px}
+.ban.ok{background:var(--pri-l)}.ban.warn{background:var(--yel-l)}.ban.no{background:var(--red-l)}
+.ban-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.ban.ok .ban-ic{background:var(--pri)}.ban.warn .ban-ic{background:var(--yel)}.ban.no .ban-ic{background:var(--red)}
+.ban-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+/* ── Ph header ── */
+.ph{background:var(--sf);border-radius:14px;padding:24px 28px;margin-bottom:20px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)}
+.ph h2{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.ph-row{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.ph-item{font-size:13px;color:var(--t3)}.ph-item b{color:var(--tx);font-weight:600}
+/* ── Doc row ── */
+.doc{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;margin-bottom:7px;background:#f9fafb}
+.doc:hover{background:#f3f4f6}
+/* ── Status dot ── */
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dot-g{background:var(--pri)}.dot-y{background:var(--yel)}.dot-r{background:var(--red)}
+/* ── Back btn ── */
+.bk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;background:none;border:none;padding:4px 0;margin-bottom:16px}
+.bk:hover{color:var(--tx)}
+.bk svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5}
+/* ── Filter bar ── */
+.fbar{display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}
+.fbar .si{flex:1;min-width:200px;max-width:480px}
+.si{position:relative}
+.si svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--t3);stroke-width:1.5;fill:none;pointer-events:none}
+.si input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--sf);outline:none}
+.si input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(16,185,129,.08)}
+.f-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;position:relative;transition:all .2s}
+.f-btn:hover{border-color:#adb5bd}
+.f-btn.on{background:var(--tx);border-color:var(--tx)}
+.f-btn.on svg{stroke:#fff}
+.f-btn svg{width:17px;height:17px;stroke:var(--t2);stroke-width:1.6;fill:none}
+.f-drop{position:absolute;top:calc(100% + 6px);right:0;z-index:50;background:var(--sf);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.14);min-width:220px;max-height:320px;overflow-y:auto;display:none;animation:mIn .2s var(--ease)}
+.f-drop.open{display:block}
+.f-drop-h{padding:10px 14px 5px;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;border-top:1px solid rgba(0,0,0,.04)}
+.f-drop-h:first-child{border-top:none}
+.f-drop-i{padding:9px 14px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.f-drop-i:hover{background:rgba(0,0,0,.03)}
+.f-drop-i.sel{color:var(--pri-d);font-weight:600}
+.f-drop-i.sel::after{content:'✓';margin-left:auto;font-size:11px}
+.f-drop-clr{padding:9px 14px;font-size:12px;color:var(--red);font-weight:600;cursor:pointer;border-top:1px solid rgba(0,0,0,.05)}
+.f-drop-clr:hover{background:var(--red-l)}
+/* ── Disabled rows ── */
+.dis-row{opacity:.4;filter:grayscale(.4)}
+.dis-badge{background:#f3f4f6;color:#9ca3af;font-size:10px;padding:2px 8px;border-radius:100px;font-weight:500;margin-left:6px}
+/* ── Attendance ── */
+.chk{width:19px;height:19px;accent-color:var(--pri);cursor:pointer;flex-shrink:0}
+.chk:disabled{cursor:not-allowed;opacity:.25}
+.inh{background:rgba(239,68,68,.04)!important;border-left:3px solid var(--red);padding-left:17px}
+/* ── Calendar ── */
+.cg{display:grid;grid-template-columns:repeat(7,1fr)}
+.cdl{padding:8px;text-align:center;font-size:10px;font-weight:500;color:var(--t3)}
+.cc{padding:3px;display:flex;justify-content:center}
+.cn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;cursor:pointer;position:relative}
+.cn{transition:background .15s,transform .1s}.cn:hover{background:rgba(0,0,0,.04)}.cn:active{transform:scale(.88)}.cn.td{background:var(--tx);color:#fff;font-weight:700}.cn.done{font-weight:700;color:var(--pri-d)}.cn.done::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--pri)}.cn.ft{color:#d1d5db;cursor:default}.cn.ft:hover{background:none}.cn.bl{visibility:hidden}
+/* ── Hist ── */
+.hist{background:var(--sf);border-radius:12px;padding:18px;margin-bottom:8px;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+.hist h4{font-size:14px;font-weight:600;margin-bottom:5px}.hist p{font-size:13px;color:var(--t2);line-height:1.7}.hist small{font-size:12px;color:var(--t3);display:block;margin-top:7px}
+/* ── Mobile cards ── */
+.mob-cards{display:none}
+.mob-card{background:var(--sf);border-radius:13px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.04);padding:15px;margin-bottom:9px;cursor:pointer}
+.mob-card:active{transform:scale(.98)}
+.mob-card-t{font-weight:700;font-size:15px}
+.mob-card-s{font-size:12px;color:var(--t3);margin-top:1px}
+.mob-card-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.04)}
+.mob-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.04)}
+.mob-card-cell small{font-size:11px;color:var(--t3);display:block}
+.mob-card-cell span{font-size:13px;font-weight:500}
+/* ── Toast ── */
+.toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:var(--tx);color:#fff;border-radius:12px;padding:11px 18px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;pointer-events:all;animation:tUp .4s var(--spring);font-size:13px;font-weight:500}
+@keyframes tUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+/* ── Confirm box ── */
+.cfb{background:var(--sf);border-radius:20px;max-width:440px;width:100%;padding:32px;text-align:center;animation:mIn .3s var(--spring);box-shadow:0 24px 48px rgba(0,0,0,.14)}
+/* ── Misc ── */
+.empty{text-align:center;padding:52px 44px;color:var(--t3);font-size:14px}
+.empty::before{content:'○';display:block;font-size:32px;margin-bottom:10px;opacity:.3}
+.a-card{background:var(--sf);border-radius:var(--r);box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);margin-bottom:14px;overflow:hidden}
+.a-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(0,0,0,.04)}
+/* ── Cat search ── */
+.cat-search-wrap{position:relative}
+.cat-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;background:var(--sf);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.13);max-height:220px;overflow-y:auto;display:none}
+.cat-dropdown.open{display:block}
+.cat-opt{padding:10px 16px;font-size:14px;cursor:pointer}
+.cat-opt:hover{background:rgba(0,0,0,.03)}
+.cat-new{padding:10px 16px;font-size:13px;color:var(--pri-d);font-weight:600;cursor:pointer;border-top:1px solid rgba(0,0,0,.05)}
+.cat-new:hover{background:var(--pri-l)}
+/* ── Tag pills for empresa ── */
+.emp-tag{display:inline-flex;align-items:center;gap:6px;background:var(--pri-l);color:var(--pri-d);font-size:13px;font-weight:600;padding:5px 12px;border-radius:8px;margin-right:6px;margin-bottom:6px}
+.emp-tag.soventix{background:#f0f4ff;color:#1d4ed8}
+/* ── Bottom Navigation (mobile only) ── */
+.bn{display:none}
+@media(max-width:768px){
+  .bn{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:300;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-top:1px solid rgba(0,0,0,.08);
+    height:calc(60px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 20px rgba(0,0,0,.06);
+  }
+  .bn-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;cursor:pointer;border:none;background:none;padding:8px 4px;
+    color:var(--t3);transition:color .18s;min-width:0;
+  }
+  .bn-item.on{color:var(--pri-d)}
+  .bn-item svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0}
+  .bn-item span{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
+  .bn-item.on svg{stroke-width:2.2}
+}
+/* ── Responsive ── */
+@media(max-width:768px){
+  .desk-only{display:none!important}.mob-cards{display:block}
+  /* Hide sidebar entirely on mobile — bottom nav takes over */
+  .sb{display:none!important}.sb-ov{display:none!important}
+  .hd-tog{display:none}/* hide hamburger — not needed with bottom nav */
+  .mn{margin-left:0!important}
+  .pg{padding:16px 16px calc(72px + env(safe-area-inset-bottom))}
+  .hd{padding:0 16px;height:52px}
+  /* Filter bar: stack on mobile */
+  .fbar{gap:8px}
+  .fbar .si{min-width:100%;max-width:100%;order:-1}
+  .fr{grid-template-columns:1fr}
+  .ig{grid-template-columns:1fr 1fr;gap:8px}
+  .md-h{padding:18px 20px;border-radius:16px 16px 0 0}.md-b{padding:18px 20px}.md-f{padding:12px 20px}
+  /* Toast above bottom nav */
+  .toasts{bottom:calc(68px + env(safe-area-inset-bottom))}
+  /* Wider modal body */
+  .md{border-radius:20px 20px 0 0}
+  /* Calendar: bigger tap targets */
+  .cn{width:38px;height:38px}
+  /* Quick pills: horizontal scroll */
+  .qf-row{overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap!important;padding-bottom:4px}
+  .qf-row .btn{flex-shrink:0}
+  /* Project header: stack */
+  .ph-row{gap:10px}
+  /* Attendance comment textarea */
+  .a-card textarea{font-size:16px}/* prevents iOS zoom on focus */
+  /* All inputs/selects: 16px to prevent iOS auto-zoom */
+  .fc{font-size:16px!important}
+  select.fc{font-size:16px!important}
+  /* ph header */
+  .ph{padding:16px 18px}
+  .ph h2{font-size:18px}
+  /* Page title */
+  h1[style*="font-size:28px"]{font-size:22px!important}
+  /* Day detail filter row: stack */
+  #dhFilterRow{flex-direction:column;align-items:stretch}
+  #dhFilterRow select{width:100%!important;min-width:unset!important}
+  /* A-card top: stack */
+  .a-top{flex-wrap:wrap;gap:8px}
+}
+@media(min-width:769px){.mob-cards{display:none!important}.bn{display:none!important}}
+@media(max-width:380px){
+  .pg{padding:12px 12px calc(72px + env(safe-area-inset-bottom))}
+  .ig{grid-template-columns:1fr}
+  .md-f{flex-direction:column}.md-f .btn{width:100%}
+  .ph h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <img class="sb-logo-mini" src="https://www.greenbuildingafrica.co.za/wp-content/uploads/2023/11/Soventix_logo_mini_RGB_300dpi.jpg" alt="S">
+    <img class="sb-logo-full" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCT9KsQN_o20NY25Efg9boQlOWiu9-8iFmhg&s" alt="Soventix">
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section" data-sec="main">Principal</div>
+    <button class="sb-btn on" data-v="projects" data-tip="Proyectos" onclick="go('projects',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+      <span class="sb-btn-label">Proyectos</span>
+    </button>
+    <div class="sb-section" data-sec="records">Registros</div>
+    <button class="sb-btn" data-v="empresas" data-tip="Empresas" onclick="go('empresas',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2M12 12v4M8 12h8"/></svg>
+      <span class="sb-btn-label">Empresas</span>
+    </button>
+    <button class="sb-btn" data-v="people" data-tip="Colaboradores" onclick="go('people',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg>
+      <span class="sb-btn-label">Colaboradores</span>
+    </button>
+    <div class="sb-section" data-sec="system">Sistema</div>
+    <button class="sb-btn" data-v="config" data-tip="Configuración" onclick="go('config',this)">
+      <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="sb-btn-label">Configuración</span>
+    </button>
+  </nav>
+  <div class="sb-ft">
+    <label>Rol de vista</label>
+    <select id="rSel" onchange="setRole(this.value)">
+      <option value="pm">Project Manager / Site Manager</option>
+      <option value="viewer">Viewer General Interno</option>
+      <option value="empresa">Subcontratista (ElectroSolar RD)</option>
+      <option value="client">Cliente (Metaldom)</option>
+    </select>
+  </div>
+</aside>
+<div class="sb-ov" id="sbOv" onclick="closeSb()"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="mn" id="mn">
+  <header class="hd">
+    <button class="hd-tog" onclick="togSb()">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <span class="hd-t" id="hdT">Gestión de Personal en Planta</span>
+    <span class="hd-r" id="hdR">PM / SM</span>
+  </header>
+  <div class="pg" id="pg"></div>
+</div>
+</div>
+
+<!-- ═══ BOTTOM NAV (mobile) ═══ -->
+<nav class="bn" id="bn">
+  <button class="bn-item on" id="bn-projects" data-v="projects" onclick="go('projects',this);bnSet('projects')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+    <span>Proyectos</span>
+  </button>
+  <button class="bn-item" id="bn-empresas" data-v="empresas" onclick="go('empresas',this);bnSet('empresas')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2M12 12v4M8 12h8"/></svg>
+    <span>Empresas</span>
+  </button>
+  <button class="bn-item" id="bn-people" data-v="people" onclick="go('people',this);bnSet('people')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg>
+    <span>Colaboradores</span>
+  </button>
+  <button class="bn-item" id="bn-config" data-v="config" onclick="go('config',this);bnSet('config')">
+    <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Config</span>
+  </button>
+</nav>
+
+<!-- ═══ OVERLAYS ═══ -->
+<div class="ov" id="oM"><div class="md" id="mdB"></div></div>
+<div class="ov" id="oC"><div class="cfb" id="cfB"></div></div>
+<div class="toasts" id="toasts"></div>
+<div id="sbTip"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════════════════ */
+const S={
+  g:k=>{try{return JSON.parse(localStorage.getItem('sv3_'+k))}catch{return null}},
+  s:(k,v)=>localStorage.setItem('sv3_'+k,JSON.stringify(v)),
+  id:()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6)
+};
+
+/* ═══════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const td=()=>new Date().toISOString().split('T')[0];
+const fd=d=>{if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`};
+const isX=d=>d&&new Date(d+'T23:59:59')<new Date();
+const isSn=(d,n=30)=>{if(!d)return false;const v=new Date(d),w=new Date();return v>w&&(v-w)/864e5<n};
+const ini=s=>s.split(' ').slice(0,2).map(w=>(w[0]||'')).join('').toUpperCase()||'?';
+const aC=['c1','c2','c3','c4','c5','c6','c7'];
+const ac=s=>aC[(s||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0)%7];
+
+/* Doc status helper */
+function docStatus(d){
+  if(!d)return{cls:'bg-r',txt:'Faltante'};
+  if(d.exp&&isX(d.exp))return{cls:'bg-r',txt:'Vencido'};
+  if(d.exp&&isSn(d.exp,30))return{cls:'bg-y',txt:'Por vencer'};
+  return{cls:'bg-g',txt:'Vigente'};
+}
+function docStatusAt(d,dateStr){
+  if(!d)return{cls:'bg-r',txt:'Faltante'};
+  if(!d.exp)return{cls:'bg-g',txt:'Vigente'};
+  const ref=new Date(dateStr+'T23:59:59');
+  const exp=new Date(d.exp+'T23:59:59');
+  if(exp<ref)return{cls:'bg-r',txt:'Vencido ese día'};
+  const diff=(exp-ref)/864e5;
+  if(diff<30)return{cls:'bg-y',txt:'Por vencer ('+Math.ceil(diff)+'d)'};
+  return{cls:'bg-g',txt:'Vigente'};
+}
+function docDot(d){
+  if(!d||d.exp&&isX(d.exp))return'<span class="dot dot-r"></span>';
+  if(d.exp&&isSn(d.exp,30))return'<span class="dot dot-y"></span>';
+  return'<span class="dot dot-g"></span>';
+}
+
+/* ID label helper */
+function idLabel(p){
+  if(p.nat==='extranjero')return`Pasaporte: ${p.ced||'—'}`;
+  return`Cédula: ${p.ced||'—'}`;
+}
+
+/* Icons */
+const I={
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5" style="width:15px;height:15px"><polyline points="9 18 15 12 9 6"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5" style="width:18px;height:18px;flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  funnel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+  sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M6 12h12M9 18h6"/></svg>',
+  export:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  unlink:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/><line x1="2" y1="2" x2="22" y2="22" stroke-width="2"/></svg>'
+};
+
+const stB=s=>({activo:'<span class="badge bg-g">Activo</span>',cerrado:'<span class="badge bg-gr">Cerrado</span>'}[s]||s);
+const tiL={techo:'Trabajo en techo',suelo:'Suelo'};
+
+/* ═══════════════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════════════ */
+function sI(id,ph,fn){
+  return`<div class="si">${I.search}<input id="${id}" placeholder="${ph}" oninput="${fn}()"></div>`;
+}
+function toast(m,type=''){
+  const c=$('toasts'),e=document.createElement('div');
+  e.className='toast';
+  const icon=type==='err'?'✕ ':type==='ok'?'✓ ':'';
+  e.innerHTML=`<span style="opacity:.7">${icon}</span>${m}`;
+  if(type==='err')e.style.background='var(--red)';
+  if(type==='ok')e.style.background='var(--pri-d)';
+  c.appendChild(e);
+  setTimeout(()=>{e.style.opacity='0';e.style.transition='.3s';setTimeout(()=>e.remove(),300)},3200);
+}
+function confirm2(t,m,cb){
+  $('cfB').innerHTML=`<div style="font-size:18px;font-weight:700;margin-bottom:10px">${t}</div><div style="font-size:14px;color:var(--t2);margin-bottom:22px;line-height:1.8;white-space:pre-wrap">${m}</div><div style="display:flex;gap:10px;justify-content:center"><button class="btn b-s" onclick="cm('oC')">Cancelar</button><button class="btn b-p" id="cfOk">Confirmar</button></div>`;
+  om('oC');$('cfOk').onclick=()=>{cm('oC');cb()};
+}
+function om(id){const e=$(id);e.style.display='flex';requestAnimationFrame(()=>e.classList.add('on'))}
+function cm(id){const e=$(id);e.classList.remove('on');setTimeout(()=>e.style.display='',80)}
+document.querySelectorAll('.ov').forEach(e=>e.addEventListener('click',ev=>{if(ev.target===e)cm(e.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=document.querySelector('.ov.on');if(open)cm(open.id)}});
+function modal(t,b,f,w){
+  $('mdB').className='md'+(w?' mdw':'');
+  $('mdB').innerHTML=`<div class="md-h"><div class="md-t">${t}</div><button class="md-x" onclick="cm('oM')">✕</button></div><div class="md-b">${b}</div>${f?`<div class="md-f">${f}</div>`:''}`;
+  om('oM');
+}
+function closeSb(){$('sb').classList.remove('mob');document.body.style.overflow=''}
+let _sbMini=false;
+function togSb(){const s=$('sb');if(window.innerWidth<768){if(s.classList.contains('mob')){closeSb()}else{s.classList.add('mob');document.body.style.overflow='hidden'}}else{_sbMini=!_sbMini;s.classList.toggle('mini',_sbMini);$('mn').classList.toggle('mini',_sbMini)}}
+document.addEventListener('click',e=>{if(!e.target.closest('.f-btn')&&!e.target.closest('.f-drop'))document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'))});
+function togDrop(id){const el=$(id);if(!el)return;const o=el.classList.contains('open');document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'));if(!o)el.classList.add('open')}
+
+/* ═══════════════════════════════════════════════════
+   ROLES & STATE
+═══════════════════════════════════════════════════ */
+let ROLE='pm',CV='projects',CPJ=null;
+const RN={pm:'PM / SM',viewer:'Viewer Interno',empresa:'Empresa (ElectroSolar RD)',client:'Cliente (Metaldom)'};
+const EMPRESA_ID='s1'; // Simulated: when role=empresa, this empresa is "logged in"
+
+function setRole(r){
+  ROLE=r;
+  $('rSel').value=r;
+  $('hdR').textContent=RN[r];
+  // Show/hide nav items
+  document.querySelectorAll('.sb-btn[data-v]').forEach(btn=>{
+    const v=btn.dataset.v;
+    let hide=false;
+    if(r==='empresa')hide=!['projects','empresas','people','config'].includes(v);
+    if(r==='client')hide=!['projects','config'].includes(v);
+    btn.style.display=hide?'none':'';
+  });
+  // Hide section labels when all buttons under them are hidden
+  const recSec=document.querySelector('.sb-section[data-sec="records"]');
+  if(recSec)recSec.style.display=(r==='client')?'none':'';
+  go('projects');
+  // Sync bottom nav visibility with role
+  const bnProjs=['projects'];
+  const hiddenForClient=['empresas','people'];
+  const hiddenForEmpresa=[];
+  document.querySelectorAll('.bn-item[data-v]').forEach(btn=>{
+    const v=btn.dataset.v;
+    let hide=false;
+    if(r==='client')hide=hiddenForClient.includes(v);
+    btn.style.display=hide?'none':'';
+  });
+}
+function go(v,sb){
+  CV=v;
+  if(sb){document.querySelectorAll('.sb-btn').forEach(i=>i.classList.remove('on'));sb.classList.add('on')}
+  closeSb();
+  const pg=$('pg');pg.style.animation='none';pg.offsetHeight;pg.style.animation='fadeUp .3s var(--ease)';
+  if(V[v])V[v]();
+  bnSet(v);
+}
+function bnSet(v){
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+
+/* ═══════════════════════════════════════════════════
+   COMPLIANCE CHECK
+═══════════════════════════════════════════════════ */
+function getIss(c,projectReqs){
+  const issues=[];
+  const docs=c.docs||[];
+  // 1) Identification
+  if(c.nat==='extranjero'){
+    const pass=docs.find(d=>d.cat==='Pasaporte');
+    const perm=docs.find(d=>d.cat==='Permiso de Trabajo');
+    if(!pass||isX(pass.exp))issues.push('Pasaporte '+((!pass||isX(pass.exp))?'vencido/faltante':''));
+    if(!perm||isX(perm.exp))issues.push('Permiso de trabajo '+((!perm||isX(perm.exp))?'vencido/faltante':''));
+  }else{
+    const ced=docs.find(d=>d.cat==='Cédula');
+    if(!ced)issues.push('Falta: Cédula');
+  }
+  // 2) TSS
+  const tss=docs.find(d=>d.cat==='TSS');
+  if(!tss||isX(tss.exp))issues.push('TSS '+((!tss||isX(tss.exp))?'vencida/faltante':''));
+  // 3) Project-specific client reqs
+  for(const req of (projectReqs||[])){
+    const d=docs.find(z=>z.cat===req);
+    if(!d)issues.push('Falta: '+req);
+    else if(d.exp&&isX(d.exp))issues.push(req+' vencido');
+  }
+  return issues;
+}
+
+/* ═══════════════════════════════════════════════════
+   AUDIT LOG
+═══════════════════════════════════════════════════ */
+function addLog(m){
+  const l=S.g('log')||[];
+  l.unshift({ts:new Date().toISOString(),m,by:RN[ROLE]});
+  if(l.length>400)l.length=400;
+  S.s('log',l);
+}
+
+/* ═══════════════════════════════════════════════════
+   SEED DATA
+═══════════════════════════════════════════════════ */
+function seed(){
+  if(S.g('ok3'))return;  // v5 seed
+  const tf=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.toISOString().split('T')[0]};
+  const dp=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.toISOString().split('T')[0]};
+
+  S.s('docCats',['Cédula','Pasaporte','Permiso de Trabajo','TSS','Trabajo en Altura','Inducción Metaldom','Inducción cliente','Riesgo Eléctrico','Inducción CESPM','Primeros Auxilios','Inducción Haina','Trabajo en Caliente']);
+
+  // Empresas (includes Soventix as s0)
+  S.s('empresas',[
+    {id:'s0',name:'Soventix',rnc:'1-00-00001-0',ctN:'RRHH Soventix',ctP:'809-555-0000',ctE:'rrhh@soventix.com',soventix:true},
+    {id:'s1',name:'ElectroSolar RD',rnc:'1-01-12345-6',rep:'Carlos Méndez Sr.',ctN:'Carlos Méndez',ctP:'829-555-0111',ctE:'info@electrosolar.com'},
+    {id:'s2',name:'Estructuras Del Norte',rnc:'1-01-54321-7',rep:'Pedro Reyes',ctN:'Pedro Reyes',ctP:'809-555-0222',ctE:'edn@mail.com'},
+    {id:'s3',name:'SolarTech Caribe',rnc:'1-31-78901-2',rep:'Marcos Díaz',ctN:'Marcos Díaz',ctP:'849-555-0333',ctE:'info@solartech.do'},
+    {id:'s4',name:'Montajes Industriales RD',rnc:'1-01-45678-3',rep:'Ramón Castillo',ctN:'Ramón Castillo',ctP:'809-555-0444',ctE:'rcastillo@mird.com'},
+    {id:'s5',name:'Ingeniería Caribeña',rnc:'1-01-23456-8',rep:'Sandra Polanco',ctN:'Sandra Polanco',ctP:'829-555-0555',ctE:'spolanco@ingcaribe.com'},
+    {id:'s6',name:'Electricidad Total',rnc:'1-01-67890-1',rep:'Héctor Bautista',ctN:'Héctor Bautista',ctP:'809-555-0666',ctE:'hbautista@electotal.com'}
+  ]);
+
+  // People
+  S.s('people',[
+    // Soventix internal
+    {id:'p4',fn:'Carmen',ln:'Santos',ced:'004-4567890-1',nat:'dominicano',ty:'interno',sub:'s0',ph:'809-444-4444',em:'carmen@svc.com',docs:[{id:'d8',cat:'Cédula',nm:'ced_car.pdf',exp:''},{id:'d9',cat:'TSS',nm:'tss_car.pdf',exp:tf(200)}]},
+    {id:'p8',fn:'Paloma',ln:'Franjul',ced:'008-8901234-5',nat:'dominicano',ty:'interno',sub:'s0',ph:'809-555-1208',em:'paloma@svc.com',docs:[{id:'d18',cat:'Cédula',nm:'ced_pal.pdf',exp:''},{id:'d19',cat:'TSS',nm:'tss_pal.pdf',exp:tf(365)}]},
+    {id:'p9',fn:'Lucas',ln:'Pereyra',ced:'009-9012345-6',nat:'dominicano',ty:'interno',sub:'s0',ph:'809-555-1309',em:'lucas@svc.com',docs:[{id:'d20',cat:'Cédula',nm:'ced_luc.pdf',exp:''},{id:'d21',cat:'TSS',nm:'tss_luc.pdf',exp:tf(300)}]},
+    {id:'p21',fn:'Sandra',ln:'De Los Santos',ced:'021-1234569-0',nat:'dominicano',ty:'interno',sub:'s0',ph:'809-555-2101',em:'sandra@svc.com',docs:[{id:'d49',cat:'Cédula',nm:'ced_sandra.pdf',exp:''},{id:'d50',cat:'TSS',nm:'tss_sandra.pdf',exp:tf(280)}]},
+    {id:'p27',fn:'Yolanda',ln:'Fernández',ced:'027-7890125-6',nat:'dominicano',ty:'interno',sub:'s0',ph:'809-555-2701',em:'yolanda@svc.com',docs:[{id:'d64',cat:'Cédula',nm:'ced_yola.pdf',exp:''},{id:'d65',cat:'TSS',nm:'tss_yola.pdf',exp:tf(350)}]},
+    // ElectroSolar s1
+    {id:'p1',fn:'Luis',ln:'Pérez',ced:'001-1234567-8',nat:'dominicano',ty:'externo',sub:'s1',ph:'809-111-1111',em:'',docs:[{id:'d1',cat:'Cédula',nm:'cedula_luis.pdf',exp:''},{id:'d2',cat:'TSS',nm:'tss_luis.pdf',exp:tf(90)},{id:'d3',cat:'Trabajo en Altura',nm:'cert_alt.pdf',exp:tf(180)}]},
+    {id:'p2',fn:'Ana',ln:'Martínez',ced:'002-2345678-9',nat:'dominicano',ty:'externo',sub:'s1',ph:'829-222-2222',em:'',docs:[{id:'d4',cat:'Cédula',nm:'ced_ana.pdf',exp:''},{id:'d5',cat:'TSS',nm:'tss_ana.pdf',exp:tf(25)}]},
+    {id:'p5',fn:'Miguel',ln:'Herrera',ced:'005-5678901-2',nat:'dominicano',ty:'externo',sub:'s1',ph:'809-555-0501',em:'',docs:[{id:'d10',cat:'Cédula',nm:'ced_mig.pdf',exp:''},{id:'d11',cat:'TSS',nm:'tss_mig.pdf',exp:tf(120)},{id:'d12',cat:'Trabajo en Altura',nm:'cert_mig.pdf',exp:tf(200)}]},
+    {id:'p22',fn:'Esteban',ln:'Valdez',ced:'022-2345670-1',nat:'dominicano',ty:'externo',sub:'s1',ph:'829-555-2201',em:'',docs:[{id:'d51',cat:'Cédula',nm:'ced_esteb.pdf',exp:''},{id:'d52',cat:'TSS',nm:'tss_esteb.pdf',exp:tf(140)},{id:'d53',cat:'Trabajo en Altura',nm:'alt_esteb.pdf',exp:tf(190)}]},
+    // Extranjero demo
+    {id:'p30',fn:'Johann',ln:'Müller',ced:'A12345678',nat:'extranjero',ty:'externo',sub:'s1',ph:'809-555-3001',em:'',docs:[{id:'dx1',cat:'Pasaporte',nm:'pass_muller.pdf',exp:tf(400)},{id:'dx2',cat:'Permiso de Trabajo',nm:'perm_muller.pdf',exp:tf(60)},{id:'dx3',cat:'TSS',nm:'tss_muller.pdf',exp:tf(30)}]},
+    // Estructuras del Norte s2
+    {id:'p3',fn:'Roberto',ln:'Jiménez',ced:'003-3456789-0',nat:'dominicano',ty:'externo',sub:'s2',ph:'849-333-3333',em:'',docs:[{id:'d6',cat:'Cédula',nm:'ced_rob.pdf',exp:''},{id:'d7',cat:'TSS',nm:'tss_rob.pdf',exp:tf(-5)}]},
+    {id:'p6',fn:'Félix',ln:'Reyes',ced:'006-6789012-3',nat:'dominicano',ty:'externo',sub:'s2',ph:'809-555-0804',em:'',docs:[{id:'d13',cat:'Cédula',nm:'ced_fel.pdf',exp:''},{id:'d14',cat:'TSS',nm:'tss_fel.pdf',exp:tf(180)},{id:'d15',cat:'Trabajo en Altura',nm:'cert_fel.pdf',exp:tf(240)}]},
+    {id:'p7',fn:'José',ln:'Taveras',ced:'007-7890123-4',nat:'dominicano',ty:'externo',sub:'s2',ph:'829-555-0905',em:'',docs:[{id:'d16',cat:'Cédula',nm:'ced_jose.pdf',exp:''},{id:'d17',cat:'TSS',nm:'tss_jose.pdf',exp:tf(100)}]},
+    {id:'p23',fn:'Willy',ln:'Santana',ced:'023-3456781-2',nat:'dominicano',ty:'externo',sub:'s2',ph:'809-555-2301',em:'',docs:[{id:'d54',cat:'Cédula',nm:'ced_willy.pdf',exp:''},{id:'d55',cat:'TSS',nm:'tss_willy.pdf',exp:tf(70)},{id:'d56',cat:'Trabajo en Altura',nm:'alt_willy.pdf',exp:tf(150)}]},
+    // SolarTech s3
+    {id:'p10',fn:'Ramón',ln:'De La Cruz',ced:'010-0123456-7',nat:'dominicano',ty:'externo',sub:'s3',ph:'809-555-1001',em:'',docs:[{id:'d22',cat:'Cédula',nm:'ced_ramon.pdf',exp:''},{id:'d23',cat:'TSS',nm:'tss_ramon.pdf',exp:tf(150)},{id:'d24',cat:'Trabajo en Altura',nm:'alt_ramon.pdf',exp:tf(220)}]},
+    {id:'p11',fn:'Yesenia',ln:'Almánzar',ced:'011-1234568-9',nat:'dominicano',ty:'externo',sub:'s3',ph:'829-555-1101',em:'',docs:[{id:'d25',cat:'Cédula',nm:'ced_yese.pdf',exp:''},{id:'d26',cat:'TSS',nm:'tss_yese.pdf',exp:tf(80)}]},
+    {id:'p12',fn:'Franklin',ln:'Rosario',ced:'012-2345679-0',nat:'dominicano',ty:'externo',sub:'s3',ph:'849-555-1201',em:'',docs:[{id:'d27',cat:'Cédula',nm:'ced_frank.pdf',exp:''},{id:'d28',cat:'TSS',nm:'tss_frank.pdf',exp:tf(45)},{id:'d29',cat:'Inducción CESPM',nm:'ind_cespm_frank.pdf',exp:tf(300)}]},
+    {id:'p24',fn:'Nelson',ln:'Peguero',ced:'024-4567892-3',nat:'dominicano',ty:'externo',sub:'s3',ph:'849-555-2401',em:'',docs:[{id:'d57',cat:'Cédula',nm:'ced_nelson.pdf',exp:''},{id:'d58',cat:'TSS',nm:'tss_nelson.pdf',exp:tf(110)}]},
+    // Montajes s4
+    {id:'p13',fn:'Domingo',ln:'Encarnación',ced:'013-3456780-1',nat:'dominicano',ty:'externo',sub:'s4',ph:'809-555-1301',em:'',docs:[{id:'d30',cat:'Cédula',nm:'ced_domingo.pdf',exp:''},{id:'d31',cat:'TSS',nm:'tss_domingo.pdf',exp:tf(200)},{id:'d32',cat:'Trabajo en Altura',nm:'alt_domingo.pdf',exp:tf(190)}]},
+    {id:'p14',fn:'Wendy',ln:'Núñez',ced:'014-4567891-2',nat:'dominicano',ty:'externo',sub:'s4',ph:'829-555-1401',em:'',docs:[{id:'d33',cat:'Cédula',nm:'ced_wendy.pdf',exp:''},{id:'d34',cat:'TSS',nm:'tss_wendy.pdf',exp:tf(60)}]},
+    {id:'p15',fn:'Héctor',ln:'Marte',ced:'015-5678902-3',nat:'dominicano',ty:'externo',sub:'s4',ph:'809-555-1501',em:'',docs:[{id:'d35',cat:'Cédula',nm:'ced_hector.pdf',exp:''},{id:'d36',cat:'TSS',nm:'tss_hector.pdf',exp:tf(-10)}]},
+    {id:'p25',fn:'Johanny',ln:'Castillo',ced:'025-5678903-4',nat:'dominicano',ty:'externo',sub:'s4',ph:'809-555-2501',em:'',docs:[{id:'d59',cat:'Cédula',nm:'ced_johanny.pdf',exp:''},{id:'d60',cat:'TSS',nm:'tss_johanny.pdf',exp:tf(230)},{id:'d61',cat:'Primeros Auxilios',nm:'pa_johanny.pdf',exp:tf(300)}]},
+    // Ingeniería Caribeña s5
+    {id:'p16',fn:'Juan Carlos',ln:'Medina',ced:'016-6789013-4',nat:'dominicano',ty:'externo',sub:'s5',ph:'849-555-1601',em:'',docs:[{id:'d37',cat:'Cédula',nm:'ced_jc.pdf',exp:''},{id:'d38',cat:'TSS',nm:'tss_jc.pdf',exp:tf(180)},{id:'d39',cat:'Riesgo Eléctrico',nm:'re_jc.pdf',exp:tf(250)}]},
+    {id:'p17',fn:'Marleny',ln:'Brito',ced:'017-7890124-5',nat:'dominicano',ty:'externo',sub:'s5',ph:'809-555-1701',em:'',docs:[{id:'d40',cat:'Cédula',nm:'ced_marl.pdf',exp:''},{id:'d41',cat:'TSS',nm:'tss_marl.pdf',exp:tf(100)}]},
+    {id:'p26',fn:'Máximo',ln:'Guerrero',ced:'026-6789014-5',nat:'dominicano',ty:'externo',sub:'s5',ph:'829-555-2601',em:'',docs:[{id:'d62',cat:'Cédula',nm:'ced_maximo.pdf',exp:''},{id:'d63',cat:'TSS',nm:'tss_maximo.pdf',exp:tf(50)}]},
+    // Electricidad Total s6
+    {id:'p18',fn:'Rafael',ln:'Ureña',ced:'018-8901235-6',nat:'dominicano',ty:'externo',sub:'s6',ph:'829-555-1801',em:'',docs:[{id:'d42',cat:'Cédula',nm:'ced_rafa.pdf',exp:''},{id:'d43',cat:'TSS',nm:'tss_rafa.pdf',exp:tf(160)},{id:'d44',cat:'Riesgo Eléctrico',nm:'re_rafa.pdf',exp:tf(200)}]},
+    {id:'p19',fn:'Ángel',ln:'Familia',ced:'019-9012346-7',nat:'dominicano',ty:'externo',sub:'s6',ph:'809-555-1901',em:'',docs:[{id:'d45',cat:'Cédula',nm:'ced_angel.pdf',exp:''},{id:'d46',cat:'TSS',nm:'tss_angel.pdf',exp:tf(90)}]},
+    {id:'p20',fn:'Darío',ln:'Gómez',ced:'020-0123457-8',nat:'dominicano',ty:'externo',sub:'s6',ph:'849-555-2001',em:'',docs:[{id:'d47',cat:'Cédula',nm:'ced_dario.pdf',exp:''},{id:'d48',cat:'TSS',nm:'tss_dario.pdf',exp:tf(-3)}]}
+  ]);
+
+  // Projects (no O&M, client as text)
+  S.s('projects',[
+    {id:'pr1',name:'Metaldom Solar Plant',loc:'Haina, SDE',kwp:500,ti:'techo',pm:'Paloma Franjul',sm:'Jorge Vargas',clName:'Metaldom',st:'activo',reqs:['Trabajo en Altura','Inducción Metaldom'],empresas:['s1','s2','s4']},
+    {id:'pr2',name:'Integra C+I',loc:'Av. Lincoln, SD',kwp:120,ti:'techo',pm:'Lucas Pereyra',sm:'Ana Flores',clName:'Integra',st:'activo',reqs:['Inducción cliente'],empresas:['s1']},
+    {id:'pr4',name:'CESPM Planta Norte',loc:'Villa Mella, SDN',kwp:800,ti:'techo',pm:'Sandra De Los Santos',sm:'Ramón Castillo',clName:'CESPM',st:'activo',reqs:['Trabajo en Altura','Inducción CESPM','Riesgo Eléctrico'],empresas:['s3','s4','s5']},
+    {id:'pr5',name:'Rica Autopista Solar',loc:'Autopista Duarte Km 12',kwp:350,ti:'suelo',pm:'Lucas Pereyra',sm:'Marcos Díaz',clName:'Grupo Rica',st:'activo',reqs:['Trabajo en Altura'],empresas:['s3','s6']},
+    {id:'pr6',name:'Brugal Puerto Plata',loc:'Puerto Plata',kwp:200,ti:'techo',pm:'Yolanda Fernández',sm:'Héctor Bautista',clName:'Brugal & Co.',st:'activo',reqs:['Inducción cliente'],empresas:['s5','s6']},
+    {id:'pr8',name:'Cemex SPM Ground Mount',loc:'San Pedro de Macorís',kwp:1200,ti:'suelo',pm:'Sandra De Los Santos',sm:'Jorge Vargas',clName:'Cemex Dominicana',st:'activo',reqs:['Trabajo en Altura','Riesgo Eléctrico','Primeros Auxilios'],empresas:['s2','s3','s4','s6']},
+    {id:'pr9',name:'Metaldom Fase II',loc:'Haina, SDE',kwp:300,ti:'techo',pm:'Lucas Pereyra',sm:'Ana Flores',clName:'Metaldom',st:'cerrado',reqs:['Trabajo en Altura','Inducción Metaldom'],empresas:['s1','s2']}
+  ]);
+
+  // Attendance — 7 months of realistic history
+  const attData={},logData=[];
+  const pjEmps={pr1:['s1','s2','s4'],pr2:['s1'],pr4:['s3','s4','s5'],pr5:['s3','s6'],pr6:['s5','s6'],pr8:['s2','s3','s4','s6']};
+  const empPpl={s1:['p1','p2','p5','p22','p30'],s2:['p3','p6','p7','p23'],s3:['p10','p11','p12','p24'],s4:['p13','p14','p15','p25'],s5:['p16','p17','p26'],s6:['p18','p19','p20']};
+  const pms={pr1:'Paloma Franjul',pr2:'Lucas Pereyra',pr4:'Sandra De Los Santos',pr5:'Lucas Pereyra',pr6:'Yolanda Fernández',pr8:'Sandra De Los Santos'};
+  const cmts=['','','','','','','Lluvia, inicio 9AM','Todo normal','Charla de seguridad antes de iniciar','Personal llegó tarde','Inspección del cliente','Corte de energía — medio día','Buen ritmo de avance','Capacitación en sitio','Visitó ingeniero supervisor','Se instalaron módulos','Pruebas de megado completadas','Reunión de seguridad semanal','Buen día, 0 incidentes','Inicio temprano por calor','Personal completo','Faltó un operario, cubierto por empresa','Revisión de calidad en sitio','Brigada de mantenimiento preventivo','Entrega de EPP al personal','Auditoría interna de seguridad','Llegaron materiales nuevos — buen avance','Visita de cliente al proyecto','Clima perfecto — productividad alta'];
+  // Project start offsets (days ago) — simulates staggered project starts
+  const pjStart={pr1:210,pr2:180,pr4:195,pr5:150,pr6:120,pr8:175,pr9:210};
+  const pjEnd={pr9:45}; // closed project ended ~45 days ago
+  for(let day=1;day<=210;day++){
+    const dd=new Date();dd.setDate(dd.getDate()-day);
+    const dow=dd.getDay();if(dow===0||dow===6)continue;
+    const ds=dd.toISOString().split('T')[0];
+    for(const pj of Object.keys(pjEmps)){
+      // Respect project lifecycle
+      if(day>=(pjStart[pj]||210))continue;
+      if(pjEnd[pj]&&day<=pjEnd[pj])continue;
+      // pr6 had lower activity in early months
+      if(pj==='pr6'&&day>100&&Math.random()<0.4)continue;
+      // pr2 is smaller, less frequent
+      if(pj==='pr2'&&Math.random()<0.25)continue;
+      if(Math.random()<0.05)continue; // ~5% skip days
+      const sids=pjEmps[pj]||[];
+      const entries=[];
+      const h=6+Math.floor(Math.random()*2),mi=Math.floor(Math.random()*50);
+      const ts=new Date(dd);ts.setHours(h,mi,0);
+      // Attendance rate varies: early project = ramp up, mid = full, late = tapering
+      const phase=day/(pjStart[pj]||200);
+      const rate=phase>0.8?0.6:phase>0.5?0.88:0.78;
+      for(const sid of sids){
+        const ppl=empPpl[sid]||[];
+        // Only include people who would have been habilitado on that day
+        // We simulate this by excluding people whose TSS or ID is currently expired AND was likely expired then too
+        // Simple heuristic: if TSS exp is very old (expired more than 6 months ago) they were likely invalid back then
+        const sixMoAgo=new Date();sixMoAgo.setDate(sixMoAgo.getDate()-180);
+        const validPpl=ppl.filter(pid=>{
+          const person=(S.g('people')||[]).find(x=>x.id===pid);if(!person)return false;
+          const docs=person.docs||[];
+          const tss=docs.find(d=>d.cat==='TSS');
+          const id=docs.find(d=>['Cédula','Pasaporte'].includes(d.cat));
+          // Exclude if TSS was already expired 6+ months ago (very old expired)
+          if(tss&&tss.exp&&new Date(tss.exp)<sixMoAgo)return false;
+          // Always include if has valid ID and TSS
+          return true;
+        });
+        const present=validPpl.filter(()=>Math.random()<rate);
+        const cmt=Math.random()<0.18?cmts[Math.floor(Math.random()*cmts.length)]:'';
+        if(present.length)entries.push({empId:sid,present,comment:cmt});
+      }
+      if(entries.length){
+        const key=pj+'_'+ds;
+        if(!attData[key])attData[key]=[];
+        attData[key].push({entries,ts:ts.toISOString(),by:pms[pj]||'PM / SM'});
+        logData.push({ts:ts.toISOString(),m:`Pase de lista confirmado — ${ds} · ${Object.values(entries.reduce((a,e)=>(a.t=(a.t||0)+(e.present||[]).length,a),{})).pop()||0} presentes`,by:pms[pj]||'PM / SM'});
+        // ~8% chance of a second pass (afternoon/verification)
+        if(Math.random()<0.08){
+          const ts2=new Date(dd);ts2.setHours(13+Math.floor(Math.random()*3),Math.floor(Math.random()*40),0);
+          const entries2=[];
+          for(const sid of sids){const ppl=empPpl[sid]||[];const present=ppl.filter(()=>Math.random()<0.72);if(present.length)entries2.push({empId:sid,present,comment:Math.random()<0.3?'Verificación tarde':'Confirmación de turno tarde'});}
+          if(entries2.length){attData[pj+'_'+ds].push({entries:entries2,ts:ts2.toISOString(),by:pms[pj]||'PM / SM'});logData.push({ts:ts2.toISOString(),m:`Pase de lista (tarde) confirmado — ${ds}`,by:pms[pj]||'PM / SM'});}
+        }
+      }
+    }
+  }
+  // Rich historical log events spread across 7 months
+  const richLogs=[
+    // Month 7 ago: project kickoffs
+    {d:205,m:'Proyecto creado: Metaldom Solar Plant — inicio de construcción',by:'Paloma Franjul'},
+    {d:204,m:'Empresa ElectroSolar RD asignada al proyecto Metaldom Solar Plant',by:'PM / SM'},
+    {d:203,m:'Empresa Estructuras Del Norte asignada al proyecto Metaldom Solar Plant',by:'PM / SM'},
+    {d:202,m:'Colaboradores registrados en bloque — ElectroSolar RD (5 personas)',by:'PM / SM'},
+    {d:198,m:'Proyecto creado: Cemex SPM Ground Mount — licitación ganada',by:'Sandra De Los Santos'},
+    {d:197,m:'Empresa Montajes Industriales RD asignada a Cemex SPM Ground Mount',by:'PM / SM'},
+    {d:195,m:'Proyecto creado: CESPM Planta Norte — inicio fase 1',by:'Sandra De Los Santos'},
+    {d:192,m:'Empresa SolarTech Caribe asignada a CESPM Planta Norte',by:'PM / SM'},
+    {d:190,m:'Inducción CESPM completada — SolarTech Caribe (4 colaboradores)',by:'Empresa'},
+    // Month 6 ago
+    {d:183,m:'Proyecto creado: Integra C+I — contrato firmado',by:'Lucas Pereyra'},
+    {d:182,m:'ElectroSolar RD asignada a Integra C+I',by:'PM / SM'},
+    {d:180,m:'Proyecto creado: Rica Autopista Solar — inicio planificación',by:'Lucas Pereyra'},
+    {d:178,m:'Colaborador registrado: Johann Müller (Extranjero — Alemania)',by:'PM / SM'},
+    {d:175,m:'Proyecto creado: Cemex SPM — requisito "Primeros Auxilios" configurado',by:'Sandra De Los Santos'},
+    {d:170,m:'TSS actualizada en bloque — ElectroSolar RD (mes 1)',by:'Empresa'},
+    {d:168,m:'TSS actualizada en bloque — Estructuras Del Norte (mes 1)',by:'Empresa'},
+    {d:165,m:'Empresa SolarTech Caribe asignada a Rica Autopista Solar',by:'PM / SM'},
+    {d:162,m:'Colaborador Héctor Marte — TSS vencida, acceso bloqueado temporalmente',by:'PM / SM'},
+    // Month 5 ago
+    {d:155,m:'TSS actualizada — Héctor Marte (Montajes Industriales RD)',by:'Empresa'},
+    {d:152,m:'Proyecto Metaldom Solar Plant — inspección de cliente en sitio',by:'Paloma Franjul'},
+    {d:150,m:'Empresa Electricidad Total asignada a Rica Autopista Solar',by:'PM / SM'},
+    {d:148,m:'Inducción Metaldom completada — Montajes Industriales (3 colaboradores)',by:'PM / SM'},
+    {d:145,m:'TSS actualizada en bloque — SolarTech Caribe (mes 2)',by:'Empresa'},
+    {d:142,m:'Colaborador registrado: Johanny Castillo → Montajes Industriales RD',by:'PM / SM'},
+    {d:140,m:'Certificación Primeros Auxilios subida — Johanny Castillo',by:'PM / SM'},
+    {d:138,m:'Proyecto Brugal Puerto Plata — contrato aprobado',by:'Yolanda Fernández'},
+    {d:135,m:'Empresa Ingeniería Caribeña asignada a Brugal Puerto Plata',by:'PM / SM'},
+    {d:132,m:'Empresa Electricidad Total asignada a Brugal Puerto Plata',by:'PM / SM'},
+    // Month 4 ago
+    {d:128,m:'TSS actualizada en bloque — Montajes Industriales RD (mes 3)',by:'Empresa'},
+    {d:125,m:'Riesgo Eléctrico actualizado — Juan Carlos Medina (Ingeniería Caribeña)',by:'Empresa'},
+    {d:122,m:'Inspección de seguridad en CESPM Planta Norte — sin observaciones',by:'Sandra De Los Santos'},
+    {d:118,m:'Colaborador Willy Santana — Certificación Trabajo en Altura renovada',by:'Empresa'},
+    {d:115,m:'TSS actualizada — Luis Pérez (ElectroSolar RD)',by:'Empresa'},
+    {d:112,m:'Proyecto Metaldom Solar Plant — avance 40% de instalación',by:'Paloma Franjul'},
+    {d:110,m:'Inducción CESPM subida — Franklin Rosario (SolarTech Caribe)',by:'Empresa'},
+    {d:108,m:'TSS actualizada en bloque — Ingeniería Caribeña (mes 3)',by:'Empresa'},
+    {d:105,m:'Auditoría de documentación — todos los colaboradores activos verificados',by:'PM / SM'},
+    // Month 3 ago
+    {d:98,m:'TSS próxima a vencer — Ana Martínez (ElectroSolar RD) — notificado',by:'PM / SM'},
+    {d:95,m:'TSS actualizada — Ana Martínez (ElectroSolar RD)',by:'Empresa'},
+    {d:92,m:'Colaborador desvinculado de Estructuras Del Norte (no eliminado del sistema)',by:'PM / SM'},
+    {d:88,m:'Nuevo colaborador vinculado — Máximo Guerrero → Ingeniería Caribeña',by:'PM / SM'},
+    {d:85,m:'Proyecto Metaldom Fase II — inicio planificación',by:'Lucas Pereyra'},
+    {d:82,m:'ElectroSolar RD asignada a Metaldom Fase II',by:'PM / SM'},
+    {d:80,m:'Estructuras Del Norte asignada a Metaldom Fase II',by:'PM / SM'},
+    {d:78,m:'TSS actualizada en bloque — Electricidad Total (mes 4)',by:'Empresa'},
+    {d:75,m:'Proyecto Cemex SPM Ground Mount — avance 60%, pruebas eléctricas iniciadas',by:'Sandra De Los Santos'},
+    // Month 2 ago
+    {d:68,m:'Visita de cliente CESPM a Planta Norte — conforme con avance',by:'PM / SM'},
+    {d:65,m:'TSS actualizada en bloque — SolarTech Caribe (mes 5)',by:'Empresa'},
+    {d:62,m:'Proyecto Rica Autopista Solar — instalación de paneles completada',by:'Lucas Pereyra'},
+    {d:58,m:'Permiso de Trabajo — Johann Müller renovado exitosamente',by:'PM / SM'},
+    {d:55,m:'TSS próxima a vencer — Darío Gómez (Electricidad Total)',by:'PM / SM'},
+    {d:52,m:'TSS actualizada — Darío Gómez',by:'Empresa'},
+    {d:50,m:'Proyecto Metaldom Fase II — avance 30%, estructura montada',by:'Lucas Pereyra'},
+    {d:48,m:'Certificación Trabajo en Caliente — Félix Reyes (Estructuras Del Norte)',by:'Empresa'},
+    {d:45,m:'Proyecto Metaldom Fase II marcado como cerrado — comisionado exitoso',by:'Lucas Pereyra'},
+    // Month 1 ago (recent)
+    {d:38,m:'Inspección final Metaldom Fase II — cliente aprobó el proyecto',by:'Paloma Franjul'},
+    {d:33,m:'Requisito "Primeros Auxilios" agregado a Cemex SPM Ground Mount',by:'Sandra De Los Santos'},
+    {d:28,m:'TSS actualizada en bloque — Montajes Industriales RD (mes 6)',by:'Empresa'},
+    {d:24,m:'Revisión anual de documentación — 3 TSS por vencer identificadas',by:'PM / SM'},
+    {d:20,m:'TSS vencida — Roberto Jiménez (Estructuras Del Norte) — bloqueado',by:'PM / SM'},
+    {d:16,m:'TSS vencida — Héctor Marte (Montajes Industriales RD) — bloqueado',by:'PM / SM'},
+    {d:12,m:'Colaborador Esteban Valdez — Certificación Trabajo en Altura renovada',by:'Empresa'},
+    {d:8,m:'Proyecto CESPM Planta Norte — fase final, pruebas de rendimiento',by:'Sandra De Los Santos'},
+    {d:5,m:'TSS actualizada — Roberto Jiménez (Estructuras Del Norte)',by:'Empresa'},
+    {d:3,m:'Colaborador registrado: Johann Müller (Extranjero — documentación completa)',by:'PM / SM'},
+    {d:2,m:'Inspección de Metaldom Solar Plant — cliente satisfecho',by:'Paloma Franjul'},
+    {d:1,m:'Revisión semanal de habilitaciones completada',by:'PM / SM'},
+  ];
+  richLogs.forEach(ml=>{
+    const mdd=new Date();mdd.setDate(mdd.getDate()-ml.d);
+    mdd.setHours(7+Math.floor(Math.random()*5),Math.floor(Math.random()*55),0);
+    logData.push({ts:mdd.toISOString(),m:ml.m,by:ml.by});
+  });
+  S.s('att',attData);
+  logData.sort((a,b)=>b.ts.localeCompare(a.ts));
+  if(logData.length>400)logData.length=400;
+  S.s('log',logData);
+  S.s('ok3',1);
+}
+
+/* ═══════════════════════════════════════════════════
+   VIEWS OBJECT
+═══════════════════════════════════════════════════ */
+const V={};
+
+/* ────────────────────────────────────────────────
+   PROYECTOS — list
+──────────────────────────────────────────────── */
+let _pjF={},_pjSort='asc';
+V.projects=function(){
+  const pjs=S.g('projects')||[];
+  const empresas=S.g('empresas')||[];
+  _pjF={};_pjSort='asc';
+  const cc=ROLE==='pm';
+  const activos=pjs.filter(p=>p.st==='activo');
+  $('pg').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+      <div>
+        <h1 style="font-size:28px;font-weight:800;letter-spacing:-.04em">Proyectos</h1>
+        <p style="font-size:13px;color:var(--t3);margin-top:4px">${activos.length} activos · ${pjs.length} total</p>
+      </div>
+      ${cc?`<button class="btn b-p" onclick="formPj()">${I.plus} Nuevo Proyecto</button>`:''}
+    </div>
+    <div class="fbar">
+      ${sI('pjS','Buscar proyecto...','rpj')}
+      <div class="f-btn" id="pjFB" onclick="togDrop('pjFD')">${I.funnel}<div class="f-drop" id="pjFD"></div></div>
+      <div class="f-btn" onclick="_pjSort=_pjSort==='asc'?'desc':'asc';rpj()">${I.sort}</div>
+    </div>
+    <div class="card desk-only"><div class="card-scroll">
+      <table><thead><tr><th>Proyecto</th><th>PM</th><th>Empresa(s)</th><th>Cliente</th><th>Estado</th></tr></thead>
+      <tbody id="pjTb"></tbody></table>
+    </div></div>
+    <div class="mob-cards" id="pjMob"></div>`;
+  buildPjDrop();rpj();
+};
+function buildPjDrop(){
+  const pjs=S.g('projects')||[],emps=S.g('empresas')||[];
+  const pms=[...new Set(pjs.map(p=>p.pm).filter(Boolean))];
+  const sts=[['activo','Activo'],['cerrado','Cerrado']];
+  const el=$('pjFD');if(!el)return;
+  el.innerHTML=`<div class="f-drop-h">Estado</div>${sts.map(([v,l])=>`<div class="f-drop-i${_pjF.st===v?' sel':''}" onclick="event.stopPropagation();_pjF.st==='${v}'?delete _pjF.st:(_pjF.st='${v}');rpj();buildPjDrop();$('pjFB').classList.toggle('on',Object.keys(_pjF).length>0)">${l}</div>`).join('')}<div class="f-drop-h">PM</div>${pms.map(v=>`<div class="f-drop-i${_pjF.pm===v?' sel':''}" onclick="event.stopPropagation();_pjF.pm==='${v}'?delete _pjF.pm:(_pjF.pm='${v}');rpj();buildPjDrop();$('pjFB').classList.toggle('on',Object.keys(_pjF).length>0)">${v}</div>`).join('')}${Object.keys(_pjF).length?`<div class="f-drop-clr" onclick="event.stopPropagation();_pjF={};rpj();buildPjDrop();$('pjFB').classList.remove('on')">Limpiar</div>`:''}`;
+}
+function rpj(){
+  const pjs=S.g('projects')||[],emps=S.g('empresas')||[];
+  let list=[...pjs];
+  if(ROLE==='empresa')list=list.filter(p=>(p.empresas||[]).includes(EMPRESA_ID));
+  if(ROLE==='client')list=list.filter(p=>p.clName==='Metaldom'); // demo
+  const q=($('pjS')?.value||'').toLowerCase();
+  list=list.filter(p=>{
+    if(q&&!p.name.toLowerCase().includes(q)&&!(p.clName||'').toLowerCase().includes(q)&&!(p.pm||'').toLowerCase().includes(q))return false;
+    if(_pjF.st&&p.st!==_pjF.st)return false;
+    if(_pjF.pm&&p.pm!==_pjF.pm)return false;
+    return true;
+  });
+  list.sort((a,b)=>_pjSort==='asc'?a.name.localeCompare(b.name):b.name.localeCompare(a.name));
+  const tb=$('pjTb'),mob=$('pjMob');
+  if(tb){
+    tb.innerHTML=!list.length?'<tr><td colspan="5"><div class="empty">Sin proyectos</div></td></tr>':list.map(p=>{
+      const ps=(p.empresas||[]).map(eid=>emps.find(e=>e.id===eid)?.name).filter(Boolean).join(', ')||'—';
+      return`<tr onclick="V.pjd('${p.id}')"><td><span style="font-weight:600">${p.name}</span><br><span style="font-size:12px;color:var(--t3)">${p.loc||''} · ${tiL[p.ti]||p.ti||''}</span></td><td>${p.pm||'—'}</td><td style="font-size:13px;color:var(--t2)">${ps}</td><td>${p.clName||'—'}</td><td>${stB(p.st)}</td></tr>`;
+    }).join('');
+  }
+  if(mob){
+    mob.innerHTML=!list.length?'<div class="empty">Sin proyectos</div>':list.map(p=>{
+      const ps=(p.empresas||[]).map(eid=>emps.find(e=>e.id===eid)?.name).filter(Boolean).join(', ')||'—';
+      return`<div class="mob-card" onclick="V.pjd('${p.id}')"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="mob-card-t">${p.name}</div><div class="mob-card-s">${p.loc||''}</div></div>${stB(p.st)}</div><div class="mob-card-grid"><div class="mob-card-cell"><small>PM</small><span>${p.pm||'—'}</span></div><div class="mob-card-cell"><small>Cliente</small><span>${p.clName||'—'}</span></div><div class="mob-card-cell" style="grid-column:1/-1"><small>Empresa(s)</small><span style="font-size:12px;color:var(--t2)">${ps}</span></div></div></div>`;
+    }).join('');
+  }
+}
+
+/* ────────────────────────────────────────────────
+   PROYECTO — detail
+──────────────────────────────────────────────── */
+V.pjd=function(id){
+  CPJ=id;
+  const p=(S.g('projects')||[]).find(x=>x.id===id);
+  if(!p)return;
+  const att=S.g('att')||{};
+  const tRecs=att[id+'_'+td()]||[];
+  const ca=ROLE==='pm';
+  const td2=new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let ban='';
+  if(ca){
+    if(tRecs.length){
+      const tot=tRecs.reduce((s,r)=>s+r.entries.reduce((a,e)=>a+(e.present||[]).length,0),0);
+      ban=`<div class="ban ok"><div class="ban-ic">${I.check}</div><div style="flex:1"><div style="font-size:15px;font-weight:700;color:var(--pri-d)">Lista pasada hoy (${tRecs.length} vez${tRecs.length>1?'es':''})</div><div style="font-size:13px;color:var(--t2);margin-top:2px">${td2} · ${tot} presente(s)</div><button class="btn b-s b-sm" style="margin-top:10px" onclick="V.att()">Pasar lista nuevamente</button></div></div>`;
+    }else{
+      ban=`<div class="ban no"><div class="ban-ic">${I.warn}</div><div style="flex:1"><div style="font-size:15px;font-weight:700;color:var(--red)">Lista no pasada hoy</div><div style="font-size:13px;color:var(--t2);margin-top:2px">${td2}</div><button class="btn b-p b-sm" style="margin-top:10px" onclick="V.att()">Pasar lista</button></div></div>`;
+    }
+  }
+  // Expiring docs warning
+  const pp=S.g('people')||[];
+  const empIds=p.empresas||[];
+  let soonPpl=0;
+  empIds.forEach(eid=>{pp.filter(c=>c.sub===eid).forEach(c=>{(c.docs||[]).forEach(d=>{if(isSn(d.exp,15))soonPpl++;})})});
+  const warnBan=soonPpl>0&&ROLE==='pm'?`<div class="ban warn"><div class="ban-ic">${I.clock}</div><div style="flex:1"><div style="font-size:15px;font-weight:700;color:#92400e">${soonPpl} documento(s) próximo(s) a vencer</div><div style="font-size:13px;color:var(--t2);margin-top:2px">Revisa perfiles de colaboradores para más detalle.</div></div></div>`:'';
+
+  $('pg').innerHTML=`
+    <button class="bk" onclick="go('projects')">${I.back} Proyectos</button>
+    <div class="ph">
+      <h2>${p.name}</h2>
+      <div class="ph-row">
+        <span class="ph-item"><b>${p.loc||'—'}</b></span>
+        <span class="ph-item"><b>${p.kwp||'—'} kWp</b></span>
+        <span class="ph-item">PM: <b>${p.pm||'—'}</b></span>
+        <span class="ph-item">SM: <b>${p.sm||'—'}</b></span>
+        <span class="ph-item">Cliente: <b>${p.clName||'—'}</b></span>
+        ${stB(p.st)}
+      </div>
+    </div>
+    ${ban}${warnBan}
+    <div class="tabs">
+      <div class="tab on" onclick="pT('emps',this)">Empresas</div>
+      <div class="tab" onclick="pT('info',this)">Información</div>
+      <div class="tab" onclick="pT('hist',this)">Histórico</div>
+    </div>
+    <div id="pP"></div>`;
+  PT.emps();CV='pjd';
+};
+
+const PT={};
+function pT(k,b){b.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));b.classList.add('on');PT[k]()}
+
+PT.emps=function(){
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);if(!p)return;
+  const emps=S.g('empresas')||[],pp=S.g('people')||[];
+  const aList=(p.empresas||[]).map(eid=>emps.find(e=>e.id===eid)).filter(Boolean);
+  const ce=ROLE==='pm';
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px"><span style="font-weight:700;font-size:16px">Empresas (${aList.length})</span>${ce?`<button class="btn b-s b-sm" onclick="assignEmp()">+ Asignar empresa</button>`:''}</div>`;
+  if(!aList.length)h+='<div class="empty">Sin empresas asignadas</div>';
+  else aList.forEach(emp=>{
+    const eppl=pp.filter(c=>c.sub===emp.id&&!c.disabled);
+    const hab=eppl.filter(c=>!getIss(c,p.reqs||[]).length).length;const noHab=eppl.length-hab;
+    h+=`<div class="a-card"><div class="a-top"><div><b style="font-size:15px">${emp.name}</b>${emp.soventix?'<span class="badge bg-b" style="margin-left:8px">Soventix</span>':''}<br><span style="font-size:12px;color:var(--t3)">${eppl.length} colaborador(es) · <span style="color:var(--pri-d)">${hab} hab.</span>${noHab?` · <span style="color:var(--red)">${noHab} no hab.</span>`:''}</span></div>${ce?`<button class="btn b-g b-xs" onclick="V.empd('${emp.id}')">Ver empresa</button>`:''}</div>`;
+    if(!eppl.length)h+='<div style="padding:14px 18px;color:var(--t3);font-size:13px">Sin colaboradores vinculados</div>';
+    else eppl.forEach(c=>{
+      const iss=getIss(c,p.reqs||[]);
+      h+=`<div class="row${iss.length?' inh':''}" style="cursor:pointer" onclick="V.ppd('${c.id}')"><div class="av ${ac(c.id)}" style="width:30px;height:30px;font-size:10px;border-radius:8px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1;min-width:0"><span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span><br><span style="font-size:11px;color:var(--t3)">${idLabel(c)}</span>${iss.length?`<br><span style="font-size:11px;color:var(--red)">⚠ ${iss[0]}</span>`:''}</div>${iss.length?'<span class="badge bg-r">No habilitado</span>':'<span class="badge bg-g">Habilitado</span>'}</div>`;
+    });
+    h+='</div>';
+  });
+  $('pP').innerHTML=h;
+};
+
+PT.info=function(){
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);if(!p)return;
+  const ce=ROLE==='pm';
+  $('pP').innerHTML=`
+    <div class="ig">
+      <div class="ic"><label>Nombre</label><span>${p.name}</span></div>
+      <div class="ic"><label>Estado</label><span>${stB(p.st)}</span></div>
+      <div class="ic"><label>Ubicación</label><span>${p.loc||'—'}</span></div>
+      <div class="ic"><label>Potencia</label><span>${p.kwp||'—'} kWp</span></div>
+      <div class="ic"><label>Tipo instalación</label><span>${tiL[p.ti]||p.ti||'—'}</span></div>
+      <div class="ic"><label>PM</label><span>${p.pm||'—'}</span></div>
+      <div class="ic"><label>SM</label><span>${p.sm||'—'}</span></div>
+      <div class="ic"><label>Cliente</label><span>${p.clName||'—'}</span></div>
+    </div>
+    <p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Requisitos globales (Soventix)</p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px"><span class="badge bg-g">Identificación vigente</span><span class="badge bg-g">TSS actualizada</span></div>
+    <p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Requisitos adicionales del cliente</p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px">${(p.reqs||[]).length?p.reqs.map(r=>`<span class="badge bg-b">${r}</span>`).join(''):'<span style="font-size:13px;color:var(--t3)">Ninguno</span>'}</div>
+    ${ce?`<button class="btn b-s b-sm" onclick="formPj('${p.id}')">Editar proyecto</button>`:''}`;
+};
+
+PT.hist=function(){
+  const att=S.g('att')||{};
+  const emps=S.g('empresas')||[];
+  const now=new Date();
+  window._cY=now.getFullYear();window._cM=now.getMonth();
+  window.buildCal=function(){
+    const y=window._cY,m=window._cM,f=new Date(y,m,1).getDay(),l=new Date(y,m+1,0).getDate(),td2=new Date();td2.setHours(0,0,0,0);
+    const dn=['D','L','M','X','J','V','S'];
+    let c='';for(let i=0;i<f;i++)c+='<div class="cc"><div class="cn bl">0</div></div>';
+    for(let d=1;d<=l;d++){const dt=new Date(y,m,d);dt.setHours(0,0,0,0);const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const k=CPJ+'_'+ds;const isT=dt.getTime()===td2.getTime(),isF=dt>td2;let cls='cn';if(isT)cls+=' td';else if(isF)cls+=' ft';else if(att[k]?.length)cls+=' done';const ck=(!isF&&att[k]?.length)?`onclick="showDH('${ds}')"`:'';c+=`<div class="cc"><div class="${cls}" ${ck}>${d}</div></div>`;}
+    return`<div class="card" style="margin-bottom:20px"><div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(0,0,0,.04)"><button class="btn b-g b-xs" onclick="window._cM--;if(window._cM<0){window._cM=11;window._cY--}$('calW').innerHTML=buildCal()">←</button><span style="font-size:14px;font-weight:600">${new Date(y,m).toLocaleDateString('es-DO',{month:'long',year:'numeric'})}</span><button class="btn b-g b-xs" onclick="window._cM++;if(window._cM>11){window._cM=0;window._cY++}$('calW').innerHTML=buildCal()">→</button></div><div style="padding:10px 14px"><div class="cg">${dn.map(d=>`<div class="cdl">${d}</div>`).join('')}</div><div class="cg">${c}</div></div></div>`;
+  };
+  const pre=CPJ+'_';
+  const days=Object.keys(att).filter(k=>k.startsWith(pre)).sort().reverse();
+  let hH='';
+  if(!days.length)hH='<div class="empty">Sin registros</div>';
+  else days.slice(0,40).forEach(k=>{
+    const ds=k.replace(pre,'');
+    (att[k]||[]).forEach((rec,ri)=>{
+      const tot=rec.entries.reduce((s,e)=>s+(e.present||[]).length,0);
+      const isClient=ROLE==='client';
+      const lines=rec.entries.map(e=>{
+        const emp=emps.find(x=>x.id===e.empId);
+        const cmt=isClient?'':(e.comment?` <em style="color:var(--t2)">— "${e.comment}"</em>`:'');
+        return`<b>${emp?.name||'Empresa'}</b>: ${(e.present||[]).length} presente(s)${cmt}`;
+      }).join('<br>');
+      hH+=`<div class="hist"><h4>${fd(ds)} — Pase #${ri+1} <span style="font-weight:400;color:var(--t3)">· ${tot} total</span></h4><p>${lines}</p><small>${new Date(rec.ts).toLocaleString('es-DO')} · ${rec.by}</small></div>`;
+    });
+  });
+  const exportBtn=`<div style="background:var(--yel-l);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#92400e"><b>💡 Tip:</b> Haz clic en un día marcado del calendario para ver el detalle completo y exportar ese día a Excel.</div>`;
+  $('pP').innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><p style="font-weight:700;font-size:16px">Calendario de asistencia</p></div><div id="calW">${buildCal()}</div><p style="font-weight:700;font-size:16px;margin-bottom:14px">Registros</p>${exportBtn}${hH}`;
+};
+window.showDH=function(ds){
+  const att=S.g('att')||{};const recs=att[CPJ+'_'+ds]||[];if(!recs.length)return;
+  const emps=S.g('empresas')||[],pp=S.g('people')||[];
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);
+  const isClient=ROLE==='client';
+  const dateLabel=new Date(ds+'T12:00:00').toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let tot=0;recs.forEach(r=>r.entries.forEach(e=>tot+=(e.present||[]).length));
+
+  // Avatar color helpers (stable per name)
+  const avColors=['#10b981','#3b82f6','#8b5cf6','#f59e0b','#06b6d4','#ef4444','#f97316'];
+  const empColor=id=>avColors[(id||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0)%7];
+
+  // Build passes HTML — clean card-based layout
+  let passesH='';
+  recs.forEach((rec,ri)=>{
+    const recTot=rec.entries.reduce((s,e)=>s+(e.present||[]).length,0);
+    const timeStr=new Date(rec.ts).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});
+
+    // Build empresa cards
+    let empCards='';
+    rec.entries.forEach(e=>{
+      const emp=emps.find(x=>x.id===e.empId);
+      const present=e.present||[];
+      if(!present.length)return;
+      const color=empColor(e.empId);
+
+      // Each person row — since they are IN the pase de lista, they were habilitado when admitted
+      // Show current doc status (may have changed since) as informational
+      const personRows=present.map(pid=>{
+        const c=pp.find(x=>x.id===pid);if(!c)return'';
+        const docs=c.docs||[];
+        // Doc status rows (informational — current state)
+        const docRows=docs.map(d=>{
+          const st=docStatusAt(d,ds);
+          const dot=`<span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;background:${st.cls==='bg-g'?'var(--pri)':st.cls==='bg-y'?'var(--yel)':'var(--red)'}"></span>`;
+          const expTxt=d.exp?` · vence ${fd(d.exp)}`:'';
+          return`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.04)">
+            ${dot}
+            <span style="font-size:12px;color:var(--t2);flex:1">${d.cat}${expTxt}</span>
+            <span class="badge ${st.cls}" style="font-size:10px;padding:2px 8px">${st.txt}</span>
+          </div>`;
+        }).join('');
+
+        return`<div class="dh-pp" data-name="${c.fn} ${c.ln}" data-empid="${e.empId}">
+          <div class="dh-row" style="display:flex;align-items:center;gap:11px;padding:9px 16px;cursor:pointer;border-radius:8px;transition:background .15s" onclick="toggleDHDetails(this)">
+            <div class="av ${ac(c.id)}" style="width:32px;height:32px;font-size:11px;border-radius:9px;flex-shrink:0">${ini(c.fn+' '+c.ln)}</div>
+            <div style="flex:1;min-width:0">
+              <span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span>
+              <span style="font-size:11px;color:var(--t3);margin-left:7px">${idLabel(c)}</span>
+            </div>
+            <span style="font-size:11px;font-weight:600;color:var(--pri-d);background:var(--pri-l);border-radius:100px;padding:3px 10px;flex-shrink:0">✓ Presente</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5" style="width:13px;height:13px;flex-shrink:0;transition:transform .2s" class="dh-chev"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="dh-doc-panel" style="display:none;padding:4px 16px 12px 59px">
+            <p style="font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px">Estado actual de documentación</p>
+            ${docRows||'<span style="font-size:12px;color:var(--t3)">Sin documentos</span>'}
+          </div>
+        </div>`;
+      }).join('');
+
+      if(!personRows)return;
+
+      empCards+=`<div style="border:1.5px solid rgba(0,0,0,.07);border-left:4px solid ${color};border-radius:12px;margin-bottom:14px;overflow:hidden;background:var(--sf)">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#fafafa;border-bottom:1px solid rgba(0,0,0,.05)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:30px;height:30px;border-radius:8px;background:${color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0">${ini(emp?.name||'?')}</div>
+            <div>
+              <span style="font-weight:700;font-size:14px">${emp?.name||'Empresa'}</span>
+              ${emp?.soventix?'<span class="badge bg-b" style="margin-left:6px;font-size:10px">Soventix</span>':''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            ${!isClient&&e.comment?`<span style="font-size:11px;color:#92400e;background:var(--yel-l);border-radius:8px;padding:4px 10px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 ${e.comment}</span>`:''}
+            <span style="font-size:12px;font-weight:600;color:var(--t2)">${present.length} presente${present.length>1?'s':''}</span>
+          </div>
+        </div>
+        <div style="padding:6px 8px">${personRows}</div>
+      </div>`;
+    });
+
+    if(!empCards)return;
+
+    passesH+=`<div style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(135deg,#1e293b,#334155);border-radius:12px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">${ri+1}</div>
+          <div>
+            <span style="font-size:15px;font-weight:700;color:#fff">Pase #${ri+1}</span>
+            <span style="font-size:12px;color:rgba(255,255,255,.6);margin-left:10px">${timeStr}</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <span style="font-size:13px;font-weight:600;color:#10b981">${recTot} presentes</span>
+          <span style="font-size:11px;color:rgba(255,255,255,.5)">Por: <b style="color:rgba(255,255,255,.85)">${rec.by}</b></span>
+        </div>
+      </div>
+      ${empCards}
+    </div>`;
+  });
+
+  $('pg').innerHTML=`
+    <button class="bk" onclick="PT.hist();CV='pjd'">${I.back} Histórico</button>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
+      <div>
+        <h1 style="font-size:22px;font-weight:800;letter-spacing:-.03em;text-transform:capitalize">${dateLabel}</h1>
+        <p style="font-size:13px;color:var(--t3);margin-top:3px">${p?.name||''} · ${recs.length} pase${recs.length>1?'s':''} · ${tot} colaboradores presentes</p>
+      </div>
+      <button class="btn b-p b-sm" onclick="exportDayXLSX('${ds}')" style="flex-shrink:0">${I.export} Exportar Excel</button>
+    </div>
+    <div style="background:var(--sf);border-radius:12px;padding:12px 16px;margin-bottom:22px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)">
+      <div id="dhFilterRow" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="si" style="flex:1;min-width:200px">
+          ${I.search}<input id="dhS" placeholder="Buscar colaborador..." oninput="filterDH()" style="width:100%;padding:9px 14px 9px 38px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--sf);outline:none">
+        </div>
+        <select id="dhEmpF" onchange="filterDH()" class="fc" style="width:auto;min-width:160px">
+          <option value="">Todas las empresas</option>
+          ${[...new Set(recs.flatMap(r=>r.entries.map(e=>e.empId)))].map(eid=>{const em=emps.find(x=>x.id===eid);return`<option value="${eid}">${em?.name||eid}</option>`}).join('')}
+        </select>
+        <button class="btn b-g b-xs" onclick="expandAllDH(true)" style="gap:5px">${I.chev} Expandir</button>
+        <button class="btn b-g b-xs" onclick="expandAllDH(false)">Colapsar</button>
+      </div>
+    </div>
+    <div id="dhContent">${passesH||'<div class="empty">Sin registros para este día</div>'}</div>
+  `;
+  CV='dayDetail';
+};
+
+window.toggleDHDetails=function(row){
+  const wrapper=row.closest('.dh-pp');if(!wrapper)return;
+  const panel=wrapper.querySelector('.dh-doc-panel');
+  const chev=row.querySelector('.dh-chev');
+  if(!panel)return;
+  const open=panel.style.display!=='none';
+  panel.style.display=open?'none':'block';
+  if(chev)chev.style.transform=open?'':'rotate(90deg)';
+  row.style.background=open?'':'rgba(0,0,0,.025)';
+  row.style.borderRadius=open?'':'8px';
+};
+window.expandAllDH=function(expand){
+  document.querySelectorAll('.dh-doc-panel').forEach(p=>p.style.display=expand?'block':'none');
+  document.querySelectorAll('.dh-chev').forEach(c=>c.style.transform=expand?'rotate(90deg)':'');
+};
+window.filterDH=function(){
+  const q=($('dhS')?.value||'').toLowerCase();
+  const empF=$('dhEmpF')?.value||'';
+  document.querySelectorAll('.dh-pp').forEach(el=>{
+    const name=(el.dataset.name||'').toLowerCase();
+    const empid=el.dataset.empid||'';
+    let show=true;
+    if(q&&!name.includes(q))show=false;
+    if(empF&&empid!==empF)show=false;
+    el.style.display=show?'':'none';
+  });
+};
+window.exportHist=function(){
+  // Now delegated to day export from history list
+  toast('Selecciona un día del calendario para exportar','');
+};
+
+// Export a specific day as a formatted Excel
+window.exportDayXLSX=function(ds){
+  try{
+    var att=S.g('att')||{};
+    var emps=S.g('empresas')||[],pp=S.g('people')||[];
+    var proj=(S.g('projects')||[]).find(function(x){return x.id===CPJ;});
+    var recs=att[CPJ+'_'+ds]||[];
+    if(!recs.length){toast('Sin registros para este día','err');return;}
+    var pn=proj?proj.name:'';
+    var dl=new Date(ds+'T12:00:00').toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    var totP=recs.reduce(function(s,r){return s+r.entries.reduce(function(a,e){return a+(e.present||[]).length;},0);},0);
+    var totE=new Set(recs.flatMap(function(r){return r.entries.map(function(e){return e.empId;});})).size;
+    var C={
+      slate:'#0f172a',slate2:'#1e293b',
+      green:'#059669',greenL:'#ecfdf5',greenD:'#065f46',
+      blue:'#1e40af',blueL:'#dbeafe',blueM:'#1d4ed8',
+      yel:'#b45309',yelL:'#fef3c7',
+      red:'#dc2626',redL:'#fef2f2',
+      g1:'#f8fafc',g2:'#f1f5f9',g3:'#e2e8f0',
+      text:'#111827',textM:'#374151',textL:'#6b7280',white:'#ffffff'
+    };
+    function td(v,style,colspan){var cs=colspan?(' colspan="'+colspan+'"'):'';return'<td'+cs+' style="font-family:Calibri,Arial,sans-serif;vertical-align:middle;'+style+'">'+v+'</td>';}
+    function tr(cells){return'<tr>'+cells+'</tr>';}
+    var NW=9;
+    var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Asistencia</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>';
+    html+='<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%">';
+    html+=tr(td('SOVENTIX &mdash; REPORTE DE ASISTENCIA','font-size:16pt;font-weight:bold;text-align:center;padding:8px 12px;background:'+C.slate+';color:'+C.white+';border:2px solid '+C.slate+';',NW));
+    html+=tr(td((pn.toUpperCase()||'&nbsp;'),'font-size:12pt;font-weight:bold;text-align:center;padding:5px 12px;background:'+C.slate2+';color:'+C.white+';border:1px solid '+C.slate2+';',NW));
+    html+=tr(td(dl,'font-size:11pt;font-weight:bold;text-align:center;padding:5px 12px;background:'+C.g1+';color:'+C.text+';border:1px solid '+C.g3+';',NW));
+    html+=tr(td('Generado: '+new Date().toLocaleString('es-DO')+'  &middot;  Sistema Soventix &ndash; INNOV-105','font-size:8pt;text-align:center;padding:3px 12px;background:'+C.g1+';color:'+C.textL+';font-style:italic;border:1px solid '+C.g3+';',NW));
+    html+=tr(td('&nbsp;','background:'+C.g3+';padding:3px 0;',NW));
+    var sb='padding:6px 10px;border:1px solid '+C.g3+';font-size:9pt;';
+    html+=tr(
+      td('Total presentes',sb+'background:'+C.g2+';color:'+C.textL+';font-weight:bold;')+
+      td(totP,sb+'background:'+C.greenL+';color:'+C.greenD+';font-weight:bold;font-size:14pt;text-align:center;')+
+      td('Pases realizados',sb+'background:'+C.g2+';color:'+C.textL+';font-weight:bold;')+
+      td(recs.length,sb+'background:'+C.blueL+';color:'+C.blue+';font-weight:bold;font-size:14pt;text-align:center;')+
+      td('Empresas',sb+'background:'+C.g2+';color:'+C.textL+';font-weight:bold;')+
+      td(totE,sb+'background:'+C.blueL+';color:'+C.blue+';font-weight:bold;font-size:14pt;text-align:center;')+
+      td('Proyecto',sb+'background:'+C.g2+';color:'+C.textL+';font-weight:bold;')+
+      td(pn,sb+'background:'+C.g2+';color:'+C.textM+';font-size:9pt;','2')
+    );
+    html+=tr(td('&nbsp;','background:'+C.g3+';padding:3px 0;',NW));
+    recs.forEach(function(rec,ri){
+      var recTot=rec.entries.reduce(function(s,e){return s+(e.present||[]).length;},0);
+      var tStr=new Date(rec.ts).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});
+      html+=tr(
+        td('PASE #'+(ri+1),'font-size:12pt;font-weight:bold;padding:8px 14px;background:'+C.slate2+';color:'+C.white+';border:2px solid '+C.slate+';','2')+
+        td(tStr+' &nbsp;&middot;&nbsp; '+recTot+' presentes','font-size:10pt;padding:8px 14px;background:'+C.slate2+';color:#bae6fd;border:1px solid '+C.slate+';','5')+
+        td('Por: '+rec.by,'font-size:9pt;padding:8px 14px;background:'+C.slate2+';color:#94a3b8;text-align:right;font-style:italic;border:1px solid '+C.slate+';','2')
+      );
+      var ch='padding:5px 10px;font-size:9pt;font-weight:bold;background:'+C.g2+';color:'+C.textM+';border:1px solid '+C.g3+';';
+      html+=tr(td('COLABORADOR',ch)+td('IDENTIFICACIÓN',ch)+td('EMPRESA',ch)+td('ESTADO TSS',ch+'text-align:center;')+td('VENCE TSS',ch+'text-align:center;')+td('ID DOC.',ch+'text-align:center;')+td('CERTS. ADICIONALES',ch)+td('OBSERVACIÓN',ch)+td('',ch));
+      rec.entries.forEach(function(en){
+        var emp=emps.find(function(x){return x.id===en.empId;});
+        var pres=en.present||[];if(!pres.length)return;
+        html+=tr(
+          td('&nbsp;&nbsp;'+(emp?emp.name:'Empresa'),'padding:6px 12px;font-size:10pt;font-weight:bold;background:'+C.blueL+';color:'+C.blueM+';border:1px solid '+C.g3+';','7')+
+          td(en.comment||pres.length+' presente(s)','padding:6px 12px;font-size:9pt;background:'+(en.comment?C.yelL:C.blueL)+';color:'+(en.comment?C.yel:C.textL)+';text-align:right;'+(en.comment?'font-style:italic;':'')+';border:1px solid '+C.g3+';','2')
+        );
+        pres.forEach(function(pid,pi){
+          var c=pp.find(function(x){return x.id===pid;});if(!c)return;
+          var bg=pi%2===0?C.white:C.g1;
+          var tss=(c.docs||[]).find(function(d){return d.cat==='TSS';});
+          var idDoc=(c.docs||[]).find(function(d){return d.cat==='Cédula'||d.cat==='Pasaporte';});
+          var extra=(c.docs||[]).filter(function(d){return d.cat!=='Cédula'&&d.cat!=='Pasaporte'&&d.cat!=='Permiso de Trabajo'&&d.cat!=='TSS';});
+          var tssS=docStatusAt(tss,ds);
+          var tssC=tssS.cls==='bg-g'?C.green:tssS.cls==='bg-y'?C.yel:C.red;
+          var tssBG=tssS.cls==='bg-g'?C.greenL:tssS.cls==='bg-y'?C.yelL:C.redL;
+          var idS=docStatusAt(idDoc,ds);
+          var idC=idS.cls==='bg-g'?C.green:idS.cls==='bg-y'?C.yel:C.red;
+          var idBG=idS.cls==='bg-g'?C.greenL:idS.cls==='bg-y'?C.yelL:C.redL;
+          var extraTxt=extra.length?extra.map(function(d){return d.cat+' ('+docStatusAt(d,ds).txt+')';}).join(', '):'&mdash;';
+          var base='padding:5px 10px;font-size:10pt;background:'+bg+';border:1px solid '+C.g3+';color:'+C.text+';';
+          var sm='padding:5px 10px;font-size:9pt;background:'+bg+';border:1px solid '+C.g3+';color:'+C.textL+';';
+          html+=tr(
+            td('&nbsp;&nbsp;&nbsp;'+c.fn+' '+c.ln,base+'font-weight:500;')+
+            td(idLabel(c),sm)+td(emp?emp.name:'&mdash;',sm)+
+            td(tssS.txt,'padding:5px 8px;font-size:9pt;background:'+tssBG+';color:'+tssC+';text-align:center;border:1px solid '+C.g3+';'+(tssS.cls!=='bg-g'?'font-weight:bold;':''))+
+            td(tss&&tss.exp?fd(tss.exp):'&mdash;','padding:5px 8px;font-size:9pt;background:'+tssBG+';color:'+tssC+';text-align:center;border:1px solid '+C.g3+';')+
+            td(idS.txt,'padding:5px 8px;font-size:9pt;background:'+idBG+';color:'+idC+';text-align:center;border:1px solid '+C.g3+';')+
+            td(extraTxt,sm+'white-space:normal;')+
+            td('&#10003; Presente','padding:5px 8px;font-size:9pt;background:'+C.greenL+';color:'+C.greenD+';font-weight:bold;text-align:center;border:1px solid '+C.g3+';')+
+            td('',sm)
+          );
+        });
+      });
+      html+=tr(td('&nbsp;','background:'+C.g3+';padding:2px 0;',NW));
+    });
+    html+=tr(td('Soventix &middot; INNOV-105 &middot; Generado autom&aacute;ticamente','padding:4px 10px;font-size:8pt;background:'+C.g1+';color:'+C.textL+';text-align:center;font-style:italic;border:1px solid '+C.g3+';',NW));
+    html+='</table></body></html>';
+    var blob=new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;
+    a.download='Asistencia_'+pn.replace(/[^a-zA-Z0-9]/g,'_')+'_'+ds+'.xls';
+    a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast('Excel exportado ✓','ok');
+  }catch(err){
+    console.error('Export error:',err);
+    toast('Error: '+err.message,'err');
+  }
+};
+
+/* ────────────────────────────────────────────────
+   PASE DE LISTA
+──────────────────────────────────────────────── */
+let _aE=[];
+V.att=function(){
+  _aE=[];
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);if(!p)return;
+  CV='att';
+  $('pg').innerHTML=`
+    <button class="bk" onclick="V.pjd('${CPJ}')">${I.back} ${p.name}</button>
+    <div style="margin-bottom:22px">
+      <h1 style="font-size:22px;font-weight:800">${new Date(td()+'T12:00:00').toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1>
+      <p style="font-size:13px;color:var(--t3);margin-top:4px">${p.name}</p>
+    </div>
+    <div style="background:var(--yel-l);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#92400e"><b>Nota:</b> Los requisitos por tipo de trabajo deben verificarse manualmente en el perfil de cada colaborador.</div>
+    <div id="aB"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button class="btn b-s" style="flex:1;min-width:180px;justify-content:center" onclick="pickAE()">+ Seleccionar empresa</button>
+      <button class="btn b-p" style="flex:1;min-width:180px;justify-content:center" onclick="submitA()">Confirmar pase de lista</button>
+    </div>`;
+  rAB();
+};
+function rAB(){
+  const emps=S.g('empresas')||[],pp=S.g('people')||[];
+  const el=$('aB');if(!el)return;
+  if(!_aE.length){el.innerHTML='<div class="card" style="padding:40px;text-align:center;color:var(--t3)">Selecciona una empresa para comenzar el pase de lista.</div>';return}
+  el.innerHTML=_aE.map((e,i)=>{
+    const emp=emps.find(x=>x.id===e.empId);
+    const rows=(e.present||[]).map(pid=>{
+      const c=pp.find(x=>x.id===pid);if(!c)return'';
+      return`<div class="row" style="padding:10px 18px"><div class="av ${ac(c.id)}" style="width:28px;height:28px;font-size:10px;border-radius:8px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1"><span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span></div><span style="color:var(--pri);font-size:12px">${I.check}</span></div>`;
+    }).join('');
+    return`<div class="a-card"><div class="a-top"><div style="flex:1"><b style="font-size:14px">${emp?.name||'Empresa'}</b><br><span style="font-size:12px;color:var(--t3)">${(e.present||[]).length} presente(s)</span></div><button class="btn b-s b-xs" onclick="editAE(${i})">Editar</button></div>${rows||'<div style="padding:12px 18px;color:var(--t3);font-size:13px">Ningún colaborador seleccionado</div>'}<div style="padding:12px 16px;border-top:1px solid rgba(0,0,0,.04)"><label style="font-size:11px;font-weight:500;color:var(--t3);display:block;margin-bottom:4px">Comentarios de esta empresa</label><textarea class="fc" style="border:none;background:#f9fafb;border-radius:8px;padding:10px;font-size:13px;min-height:36px" id="aCom${i}" placeholder="Observaciones...">${e.comment||''}</textarea></div></div>`;
+  }).join('');
+}
+function pickAE(){
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);if(!p)return;
+  const emps=(S.g('empresas')||[]).filter(e=>(p.empresas||[]).includes(e.id));
+  const used=_aE.map(e=>e.empId);
+  const avail=emps.filter(e=>!used.includes(e.id));
+  if(!avail.length){toast('Ya seleccionaste todas las empresas');return}
+  modal('Seleccionar empresa',`<div class="card">${avail.map(e=>`<div class="row" style="cursor:pointer" onclick="selAE('${e.id}')"><div class="av ${ac(e.id)}" style="border-radius:10px">${ini(e.name)}</div><div style="flex:1"><span style="font-weight:600">${e.name}</span></div>${I.chev}</div>`).join('')}</div>`);
+}
+window.selAE=function(eid){cm('oM');window._aIdx=null;window._aEmp=eid;openAC(eid)};
+function editAE(i){_aE.forEach((e,j)=>{const ta=$('aCom'+j);if(ta)e.comment=ta.value});window._aIdx=i;window._aEmp=_aE[i].empId;openAC(_aE[i].empId)}
+function openAC(eid){
+  const emp=(S.g('empresas')||[]).find(e=>e.id===eid);
+  const pp=(S.g('people')||[]).filter(c=>c.sub===eid&&!c.disabled);
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);
+  const reqs=p?.reqs||[];
+  const ex=window._aIdx!==null?_aE[window._aIdx]:null;
+  const sel=ex?.present||[];
+  let b=`<p style="font-size:13px;color:var(--t2);margin-bottom:12px">${pp.length} colaborador(es) vinculados</p>`;
+  if(!pp.length)b+='<div class="empty">Sin colaboradores en esta empresa</div>';
+  else b+=`<div class="card">${pp.map(c=>{
+    const iss=getIss(c,reqs);const ok=!iss.length;
+    return`<div class="row${iss.length?' inh':''}"><div class="av ${ac(c.id)}" style="width:30px;height:30px;font-size:10px;border-radius:8px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1;min-width:0"><span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span><br><span style="font-size:11px;color:var(--t3)">${idLabel(c)}</span>${iss.length?`<br><span style="font-size:11px;color:var(--red)">⚠ ${iss.join(' · ')}</span>`:''}</div><input type="checkbox" class="chk" data-pid="${c.id}" ${sel.includes(c.id)?'checked':''} ${!ok?`disabled title="${iss.join(', ')}"`:''} ></div>`;
+  }).join('')}</div>`;
+  modal(emp?.name||'',b,`<button class="btn b-s" onclick="cm('oM')">Cancelar</button><button class="btn b-p" onclick="confirmAC()">Listo</button>`);
+}
+window.confirmAC=function(){
+  const ch=[...document.querySelectorAll('#mdB .chk:checked')].map(c=>c.dataset.pid);
+  const eid=window._aEmp;
+  if(window._aIdx!==null)_aE[window._aIdx].present=ch;
+  else _aE.push({empId:eid,present:ch,comment:''});
+  cm('oM');rAB();
+};
+function submitA(){
+  _aE.forEach((e,j)=>{const ta=$('aCom'+j);if(ta)e.comment=ta.value});
+  if(!_aE.length){toast('Selecciona al menos una empresa','err');return}
+  const emps=S.g('empresas')||[],pp=S.g('people')||[];
+  const tot=_aE.reduce((s,e)=>s+(e.present||[]).length,0);
+  const lines=_aE.map(e=>`• ${emps.find(x=>x.id===e.empId)?.name||'Empresa'}: ${(e.present||[]).length} presente(s)`).join('\n');
+  confirm2('¿Confirmar pase de lista?',`Confirmo que los colaboradores listados se encuentran en obra el día de hoy.\n\n${lines}\n\nTotal: ${tot} colaboradores\n\n⚠ No se puede editar una vez confirmado.`,()=>{
+    const att=S.g('att')||{};
+    const key=CPJ+'_'+td();
+    if(!att[key])att[key]=[];
+    att[key].push({entries:_aE.map(e=>({empId:e.empId,present:[...e.present],comment:e.comment||''})),ts:new Date().toISOString(),by:RN[ROLE]});
+    S.s('att',att);
+    addLog(`Pase de lista confirmado — ${td()}`);
+    toast('Lista confirmada ✓','ok');
+    V.pjd(CPJ);
+  });
+}
+window.assignEmp=function(){
+  const p=(S.g('projects')||[]).find(x=>x.id===CPJ);
+  const emps=S.g('empresas')||[];
+  const avail=emps.filter(e=>!(p.empresas||[]).includes(e.id)&&!e.disabled);
+  if(!avail.length){toast('Todas las empresas ya están asignadas');return}
+  modal('Asignar Empresa',`<div class="card">${avail.map(e=>`<div class="row" style="cursor:pointer" onclick="doAssignEmp('${e.id}')"><div class="av ${ac(e.id)}" style="border-radius:10px">${ini(e.name)}</div><div style="flex:1"><span style="font-weight:600">${e.name}</span>${e.soventix?'<span class="badge bg-b" style="margin-left:6px">Soventix</span>':''}</div>${I.chev}</div>`).join('')}</div>`);
+};
+window.doAssignEmp=function(eid){
+  const pjs=S.g('projects')||[];const i=pjs.findIndex(x=>x.id===CPJ);
+  if(i>=0){if(!pjs[i].empresas)pjs[i].empresas=[];pjs[i].empresas.push(eid);S.s('projects',pjs);addLog(`Empresa asignada al proyecto`)}
+  cm('oM');toast('Empresa asignada','ok');PT.emps();
+};
+
+/* ────────────────────────────────────────────────
+   EMPRESAS — list
+──────────────────────────────────────────────── */
+let _empF={},_empSort='asc';
+V.empresas=function(){
+  const emps=S.g('empresas')||[],pp=S.g('people')||[],pjs=S.g('projects')||[];
+  _empF={};_empSort='asc';
+  const cc=ROLE==='pm';
+  $('pg').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+      <div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.04em">Empresas</h1><p style="font-size:13px;color:var(--t3);margin-top:4px">${emps.length} registradas</p></div>
+      ${cc?`<button class="btn b-p" onclick="formEmp()">${I.plus} Nueva empresa</button>`:''}
+    </div>
+    <div class="fbar">${sI('empS','Buscar empresa...','remp')}<div class="f-btn" id="empFB" onclick="togDrop('empFD')">${I.funnel}<div class="f-drop" id="empFD"></div></div></div>
+    <div class="card desk-only"><div class="card-scroll">
+      <table><thead><tr><th>Empresa</th><th>Colaboradores</th><th>Proyectos</th><th>Estado</th></tr></thead>
+      <tbody id="empTb"></tbody></table>
+    </div></div>
+    <div class="mob-cards" id="empMob"></div>`;
+  buildEmpDrop();remp();
+};
+function buildEmpDrop(){
+  const el=$('empFD');if(!el)return;
+  el.innerHTML=`<div class="f-drop-h">Estado</div><div class="f-drop-i${_empF.st==='act'?' sel':''}" onclick="event.stopPropagation();_empF.st==='act'?delete _empF.st:(_empF.st='act');remp();buildEmpDrop();$('empFB').classList.toggle('on',Object.keys(_empF).length>0)">Activo</div><div class="f-drop-i${_empF.st==='dis'?' sel':''}" onclick="event.stopPropagation();_empF.st==='dis'?delete _empF.st:(_empF.st='dis');remp();buildEmpDrop();$('empFB').classList.toggle('on',Object.keys(_empF).length>0)">Inactivo</div>${Object.keys(_empF).length?`<div class="f-drop-clr" onclick="event.stopPropagation();_empF={};remp();buildEmpDrop();$('empFB').classList.remove('on')">Limpiar</div>`:''}`;
+}
+function remp(){
+  const emps=S.g('empresas')||[],pp=S.g('people')||[],pjs=S.g('projects')||[];
+  let list=[...emps];
+  if(ROLE==='empresa')list=list.filter(e=>e.id===EMPRESA_ID);
+  const q=($('empS')?.value||'').toLowerCase();
+  list=list.filter(e=>{
+    if(q&&!e.name.toLowerCase().includes(q)&&!(e.rnc||'').includes(q))return false;
+    if(_empF.st==='act'&&e.disabled)return false;
+    if(_empF.st==='dis'&&!e.disabled)return false;
+    return true;
+  });
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const tb=$('empTb'),mob=$('empMob');
+  const row=e=>{
+    const cnt=pp.filter(c=>c.sub===e.id&&!c.disabled).length;
+    const pc=pjs.filter(p=>(p.empresas||[]).includes(e.id)).length;
+    const dis=e.disabled;
+    return{cnt,pc,dis};
+  };
+  if(tb){
+    tb.innerHTML=!list.length?'<tr><td colspan="4"><div class="empty">Sin empresas</div></td></tr>':list.map(e=>{
+      const{cnt,pc,dis}=row(e);
+      return`<tr onclick="V.empd('${e.id}')" class="${dis?'dis-row':''}"><td><div style="display:flex;align-items:center;gap:12px"><div class="av ${ac(e.id)}" style="border-radius:10px">${ini(e.name)}</div><div><span style="font-weight:600">${e.name}${e.soventix?'<span class="badge bg-b" style="margin-left:6px">Soventix</span>':''}</span></div></div></td><td><span class="badge bg-b">${cnt}</span></td><td><span class="badge bg-gr">${pc}</span></td><td>${dis?'<span class="badge bg-gr">Inactivo</span>':'<span class="badge bg-g">Activo</span>'}</td></tr>`;
+    }).join('');
+  }
+  if(mob){
+    mob.innerHTML=!list.length?'<div class="empty">Sin empresas</div>':list.map(e=>{
+      const{cnt,pc,dis}=row(e);
+      return`<div class="mob-card ${dis?'dis-row':''}" onclick="V.empd('${e.id}')"><div style="display:flex;align-items:center;gap:12px"><div class="av ${ac(e.id)}" style="width:40px;height:40px;font-size:14px;border-radius:10px">${ini(e.name)}</div><div><div class="mob-card-t">${e.name}${e.soventix?'<span class="badge bg-b" style="margin-left:6px">Soventix</span>':''}</div><div class="mob-card-s">${e.rnc||'—'}</div></div></div><div class="mob-card-grid"><div class="mob-card-cell"><small>Colaboradores</small><span>${cnt}</span></div><div class="mob-card-cell"><small>Proyectos</small><span>${pc}</span></div></div></div>`;
+    }).join('');
+  }
+}
+
+/* ────────────────────────────────────────────────
+   EMPRESA — detail
+──────────────────────────────────────────────── */
+V.empd=function(id){
+  const e=(S.g('empresas')||[]).find(x=>x.id===id);if(!e)return;
+  const pp=(S.g('people')||[]).filter(c=>c.sub===id&&!c.disabled);
+  const pjs=(S.g('projects')||[]).filter(p=>(p.empresas||[]).includes(id));
+  const ce=ROLE==='pm';
+  const canUpload=ROLE==='pm'||ROLE==='empresa';
+  $('pg').innerHTML=`
+    <button class="bk" onclick="go('empresas')">${I.back} Empresas</button>
+    <div class="ph">
+      <h2>${e.name} ${e.soventix?'<span class="badge bg-b">Soventix</span>':''}</h2>
+      <div class="ph-row">
+        ${e.rnc?`<span class="ph-item">RNC: <b>${e.rnc}</b></span>`:''}
+        <span class="ph-item">Contacto: <b>${e.ctN||'—'}</b></span>
+      </div>
+    </div>
+    <div class="ig">
+      ${e.rep?`<div class="ic"><label>Rep. Legal</label><span>${e.rep}</span></div>`:''}
+      <div class="ic"><label>Teléfono</label><span>${e.ctP||'—'}</span></div>
+      <div class="ic"><label>Correo</label><span style="word-break:break-all">${e.ctE||'—'}</span></div>
+    </div>
+    ${ce?`<button class="btn b-s b-sm" style="margin-bottom:20px" onclick="formEmp('${e.id}')">Editar empresa</button>`:''}
+    <div class="tabs">
+      <div class="tab on" onclick="eT('ppl',this,'${id}')">Colaboradores (${pp.length})</div>
+      <div class="tab" onclick="eT('pjs',this,'${id}')">Proyectos (${pjs.length})</div>
+      <div class="tab" onclick="eT('hist',this,'${id}')">Histórico</div>
+    </div>
+    <div id="eP"></div>`;
+  eTppl(id);CV='empd';
+};
+function eT(k,b,id){b.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));b.classList.add('on');if(k==='ppl')eTppl(id);else if(k==='pjs')eTpjs(id);else eTHist(id)}
+function eTppl(id){
+  const pp=(S.g('people')||[]).filter(c=>c.sub===id&&!c.disabled);
+  const ce=ROLE==='pm';
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:15px">${pp.length} colaborador(es)</b>${ce?`<button class="btn b-s b-sm" onclick="formPp(null,'${id}')">+ Agregar</button>`:''}</div>`;
+  h+=`<div class="card">${pp.map(c=>{
+    const tss=(c.docs||[]).find(d=>d.cat==='TSS');
+    const st=docStatus(tss);
+    return`<div class="row" style="cursor:pointer" onclick="V.ppd('${c.id}')"><div class="av ${ac(c.id)}" style="width:30px;height:30px;font-size:10px;border-radius:8px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1;min-width:0"><span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span><br><span style="font-size:11px;color:var(--t3)">${idLabel(c)}</span></div><span class="badge ${st.cls}">${st.txt} (TSS)</span></div>`;
+  }).join('')||'<div class="empty">Sin colaboradores</div>'}</div>`;
+  if(ce&&pp.length)h+=`<button class="btn b-g b-sm" style="margin-top:12px;width:100%;border:1.5px dashed var(--bd);border-radius:10px;justify-content:center" onclick="desvincularMenu('${id}')">Desvincular colaborador</button>`;
+  $('eP').innerHTML=h;
+}
+function eTpjs(id){
+  const pjs=(S.g('projects')||[]).filter(p=>(p.empresas||[]).includes(id));
+  $('eP').innerHTML=`<div class="card">${pjs.map(p=>`<div class="row" style="cursor:pointer" onclick="V.pjd('${p.id}')"><div style="flex:1"><span style="font-weight:600;font-size:13px">${p.name}</span><br><span style="font-size:11px;color:var(--t3)">${p.loc||'—'}</span></div>${stB(p.st)}</div>`).join('')||'<div class="empty">Sin proyectos</div>'}</div>`;
+}
+function eTHist(id){
+  const logs=(S.g('log')||[]);
+  const e=(S.g('empresas')||[]).find(x=>x.id===id);
+  const pp=(S.g('people')||[]).filter(c=>c.sub===id);
+  const ppIds=pp.map(c=>c.id);
+  // Filter logs relevant to this empresa: by name or collaborators linked to it
+  const relevant=logs.filter(l=>
+    (e&&l.m.toLowerCase().includes(e.name.toLowerCase())) ||
+    pp.some(c=>l.m.toLowerCase().includes((c.fn+' '+c.ln).toLowerCase())) ||
+    (l.by==='Empresa'&&ppIds.some(pid=>l.m.includes(pid)))
+  ).slice(0,30);
+  $('eP').innerHTML=`<div>${relevant.map(l=>`<div class="hist"><h4>${l.m}</h4><small>${new Date(l.ts).toLocaleString('es-DO')} · ${l.by}</small></div>`).join('')||'<div class="empty">Sin historial registrado para esta empresa</div>'}</div>`;
+}
+window.desvincularMenu=function(empId){
+  const pp=(S.g('people')||[]).filter(c=>c.sub===empId&&!c.disabled);
+  modal('Desvincular colaborador',`<p style="font-size:13px;color:var(--t2);margin-bottom:14px">El colaborador se desvincula de esta empresa pero <b>no se elimina</b> del sistema.</p><div class="card">${pp.map(c=>`<div class="row" style="cursor:pointer" onclick="doDesvincular('${c.id}','${empId}')"><div class="av ${ac(c.id)}" style="width:28px;height:28px;font-size:10px;border-radius:8px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1"><span style="font-weight:600;font-size:13px">${c.fn} ${c.ln}</span></div></div>`).join('')}</div>`);
+};
+window.doDesvincular=function(pid,empId){
+  const pp=S.g('people')||[];const i=pp.findIndex(x=>x.id===pid);
+  if(i>=0){pp[i].sub='';S.s('people',pp);addLog(`Colaborador desvinculado (no eliminado)`)}
+  cm('oM');toast('Desvinculado — el colaborador permanece en el sistema','ok');V.empd(empId);
+};
+
+/* ────────────────────────────────────────────────
+   COLABORADORES — list
+──────────────────────────────────────────────── */
+let _ppF={},_ppSort='asc',_ppQ='all';
+function updateQF(){['qfAll','qfNH','qfTV','qfTW'].forEach(id=>{const el=$(id);if(el)el.style.fontWeight='400'});const active={'all':'qfAll','nohab':'qfNH','tssvenc':'qfTV','tssWarn':'qfTW'}[_ppQ];if(active&&$(active))$(active).style.fontWeight='700';}
+V.people=function(){
+  const pp=S.g('people')||[],emps=S.g('empresas')||[];
+  _ppF={};_ppSort='asc';
+  const cc=ROLE==='pm';
+  $('pg').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+      <div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.04em">Colaboradores</h1><p style="font-size:13px;color:var(--t3);margin-top:4px">${pp.filter(p=>!p.disabled).length} activos</p></div>
+      ${cc?`<button class="btn b-p" onclick="formPp()">${I.plus} Nuevo</button>`:''}
+    </div>
+    <div class="fbar">${sI('ppS','Buscar nombre o identificación...','rpp')}<div class="f-btn" id="ppFB" onclick="togDrop('ppFD')">${I.funnel}<div class="f-drop" id="ppFD"></div></div></div>
+    <div class="qf-row" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn b-xs b-s" id="qfAll" onclick="_ppQ='all';rpp();updateQF()" style="border-radius:100px">Todos</button>
+      <button class="btn b-xs" id="qfNH" onclick="_ppQ='nohab';rpp();updateQF()" style="border-radius:100px;background:var(--red-l);color:var(--red);border:none">No habilitados</button>
+      <button class="btn b-xs" id="qfTV" onclick="_ppQ='tssvenc';rpp();updateQF()" style="border-radius:100px;background:var(--red-l);color:var(--red);border:none">TSS Vencida</button>
+      <button class="btn b-xs" id="qfTW" onclick="_ppQ='tssWarn';rpp();updateQF()" style="border-radius:100px;background:var(--yel-l);color:#92400e;border:none">TSS por vencer</button>
+    </div>
+    <div class="card desk-only"><div class="card-scroll">
+      <table><thead><tr><th>Colaborador</th><th>Empresa</th><th>TSS</th><th>Estado</th></tr></thead>
+      <tbody id="ppTb"></tbody></table>
+    </div></div>
+    <div class="mob-cards" id="ppMob"></div>`;
+  buildPpDrop();rpp();
+};
+function buildPpDrop(){
+  const pp=S.g('people')||[],emps=S.g('empresas')||[];
+  const empN=[...new Set(pp.map(c=>emps.find(e=>e.id===c.sub)?.name||'Sin empresa'))];
+  const el=$('ppFD');if(!el)return;
+  el.innerHTML=`<div class="f-drop-h">Empresa</div>${empN.map(v=>`<div class="f-drop-i${_ppF.emp===v?' sel':''}" onclick="event.stopPropagation();_ppF.emp==='${v}'?delete _ppF.emp:(_ppF.emp='${v}');rpp();buildPpDrop();$('ppFB').classList.toggle('on',Object.keys(_ppF).length>0)">${v}</div>`).join('')}<div class="f-drop-h">Tipo</div><div class="f-drop-i${_ppF.ty==='interno'?' sel':''}" onclick="event.stopPropagation();_ppF.ty==='interno'?delete _ppF.ty:(_ppF.ty='interno');rpp();buildPpDrop();$('ppFB').classList.toggle('on',Object.keys(_ppF).length>0)">Interno (Soventix)</div><div class="f-drop-i${_ppF.ty==='externo'?' sel':''}" onclick="event.stopPropagation();_ppF.ty==='externo'?delete _ppF.ty:(_ppF.ty='externo');rpp();buildPpDrop();$('ppFB').classList.toggle('on',Object.keys(_ppF).length>0)">Externo</div><div class="f-drop-h">Nacionalidad</div><div class="f-drop-i${_ppF.nat==='extranjero'?' sel':''}" onclick="event.stopPropagation();_ppF.nat==='extranjero'?delete _ppF.nat:(_ppF.nat='extranjero');rpp();buildPpDrop();$('ppFB').classList.toggle('on',Object.keys(_ppF).length>0)">Extranjero</div>${Object.keys(_ppF).length?`<div class="f-drop-clr" onclick="event.stopPropagation();_ppF={};rpp();buildPpDrop();$('ppFB').classList.remove('on')">Limpiar</div>`:''}`;
+}
+function rpp(){
+  const pp=S.g('people')||[],emps=S.g('empresas')||[];
+  let list=pp.filter(c=>!c.disabled);
+  if(ROLE==='empresa')list=list.filter(c=>c.sub===EMPRESA_ID);
+  if(ROLE==='client')list=[];
+  const q=($('ppS')?.value||'').toLowerCase();
+  list=list.filter(c=>{
+    const empN=emps.find(e=>e.id===c.sub)?.name||'Sin empresa';
+    if(q&&!(c.fn+' '+c.ln).toLowerCase().includes(q)&&!(c.ced||'').includes(q))return false;
+    if(_ppF.emp&&empN!==_ppF.emp)return false;
+    if(_ppF.ty&&c.ty!==_ppF.ty)return false;
+    if(_ppF.nat&&c.nat!==_ppF.nat)return false;
+    if(_ppQ==='nohab'&&!getIss(c,[]).length)return false;
+    if(_ppQ==='tssvenc'){const t=(c.docs||[]).find(d=>d.cat==='TSS');if(!t||!isX(t.exp))return false;}
+    if(_ppQ==='tssWarn'){const t=(c.docs||[]).find(d=>d.cat==='TSS');if(!t||!isSn(t.exp,30))return false;}
+    return true;
+  });
+  list.sort((a,b)=>_ppSort==='asc'?(a.fn+' '+a.ln).localeCompare(b.fn+' '+b.ln):(b.fn+' '+b.ln).localeCompare(a.fn+' '+a.ln));
+  const tb=$('ppTb'),mob=$('ppMob');
+  const tssStatus=c=>{const t=(c.docs||[]).find(d=>d.cat==='TSS');return docStatus(t)};
+  if(tb){
+    tb.innerHTML=!list.length?'<tr><td colspan="4"><div class="empty">Sin colaboradores</div></td></tr>':list.map(c=>{
+      const emp=emps.find(e=>e.id===c.sub);const st=tssStatus(c);
+      const iss=getIss(c,[]);const habCls=iss.length?'bg-r':'bg-g';const habTxt=iss.length?'No habilitado':'Habilitado';
+      return`<tr onclick="V.ppd('${c.id}')"><td><div style="display:flex;align-items:center;gap:12px"><div class="av ${ac(c.id)}" style="width:32px;height:32px;font-size:11px;border-radius:10px">${ini(c.fn+' '+c.ln)}</div><div><span style="font-weight:600">${c.fn} ${c.ln}</span>${c.nat==='extranjero'?'<span class="badge bg-pu" style="margin-left:6px;font-size:10px">EXT</span>':''}<br><span style="font-size:11px;color:var(--t3)">${idLabel(c)}</span></div></div></td><td style="color:var(--t2)">${emp?.name||'—'}</td><td><span class="badge ${st.cls}">${st.txt}</span></td><td><span class="badge ${habCls}">${habTxt}</span></td></tr>`;
+    }).join('');
+  }
+  if(mob){
+    mob.innerHTML=!list.length?'<div class="empty">Sin colaboradores</div>':list.map(c=>{
+      const emp=emps.find(e=>e.id===c.sub);const st=tssStatus(c);
+      return`<div class="mob-card" onclick="V.ppd('${c.id}')"><div style="display:flex;align-items:center;gap:12px"><div class="av ${ac(c.id)}" style="width:38px;height:38px;font-size:13px;border-radius:10px">${ini(c.fn+' '+c.ln)}</div><div style="flex:1;min-width:0"><div class="mob-card-t">${c.fn} ${c.ln}${c.nat==='extranjero'?'<span class="badge bg-pu" style="margin-left:6px;font-size:10px">EXT</span>':''}</div><div class="mob-card-s">${idLabel(c)}</div></div></div><div class="mob-card-row"><span style="font-size:12px;color:var(--t2)">${emp?.name||'—'}</span><span class="badge ${st.cls}">${st.txt}</span></div></div>`;
+    }).join('');
+  }
+}
+
+/* ────────────────────────────────────────────────
+   COLABORADOR — detail
+──────────────────────────────────────────────── */
+V.ppd=function(id){
+  const c=(S.g('people')||[]).find(x=>x.id===id);if(!c)return;
+  const emp=(S.g('empresas')||[]).find(e=>e.id===c.sub);
+  const ce=ROLE==='pm';
+  const canUpload=ROLE==='pm'||(ROLE==='empresa'&&c.sub===EMPRESA_ID);
+  // viewers can't see docs
+  const docs=c.docs||[];
+  let dH='';
+  if(ROLE==='viewer'){
+    dH='<p style="color:var(--t3);font-size:13px;background:#f9fafb;border-radius:10px;padding:14px">No tienes permisos para ver la documentación de colaboradores.</p>';
+  }else{
+    const byCategory={};
+    docs.forEach(d=>{if(!byCategory[d.cat])byCategory[d.cat]=[];byCategory[d.cat].push(d)});
+    // Global reqs first
+    const globalCats=['Cédula','Pasaporte','Permiso de Trabajo','TSS'];
+    const extraCats=Object.keys(byCategory).filter(cat=>!globalCats.includes(cat));
+    const renderCat=(cat,docList)=>docList.map(d=>{
+      const st=docStatus(d);
+      const daysLeft=d.exp&&!isX(d.exp)?Math.ceil((new Date(d.exp)-new Date())/864e5):null;
+      return`<div class="doc"><div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${st.cls==='bg-g'?'var(--pri)':st.cls==='bg-y'?'var(--yel)':'var(--red)'}"></div><div style="flex:1;min-width:0"><span style="font-size:13px;font-weight:600;display:block">${d.nm}</span><span style="font-size:11px;color:var(--t3)">${d.cat}${d.exp?' · vence '+fd(d.exp)+(daysLeft!==null?` (${daysLeft}d)`:''): ''}</span></div><span class="badge ${st.cls}">${st.txt}</span></div>`;
+    }).join('');
+    dH+=`<p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:18px">Requisitos mínimos Soventix</p>`;
+    globalCats.forEach(cat=>{
+      if(byCategory[cat])dH+=renderCat(cat,byCategory[cat]);
+      else if((cat==='Cédula'&&c.nat!=='extranjero')||(cat==='Pasaporte'&&c.nat==='extranjero')||(cat==='Permiso de Trabajo'&&c.nat==='extranjero')||cat==='TSS'){
+        dH+=`<div class="doc" style="opacity:.5"><div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--red)"></div><div style="flex:1"><span style="font-size:13px;font-weight:600">${cat}</span><span style="font-size:11px;color:var(--t3);display:block">Faltante</span></div><span class="badge bg-r">Faltante</span></div>`;
+      }
+    });
+    if(extraCats.length){
+      dH+=`<p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:18px">Documentación adicional</p>`;
+      extraCats.forEach(cat=>dH+=renderCat(cat,byCategory[cat]));
+    }
+    if(!docs.length)dH='<p style="color:var(--t3);font-size:13px">Sin documentos cargados.</p>';
+  }
+
+  // Compliance summary for header badge
+  const allIss=getIss(c,[]);
+  const habBadge=allIss.length?`<span class="badge bg-r" style="margin-left:8px">No habilitado</span>`:`<span class="badge bg-g" style="margin-left:8px">Habilitado</span>`;
+
+  $('pg').innerHTML=`
+    <button class="bk" onclick="go('people')">${I.back} Colaboradores</button>
+    <div class="ph">
+      <h2>${c.fn} ${c.ln} ${c.nat==='extranjero'?'<span class="badge bg-pu">Extranjero</span>':''} ${habBadge}</h2>
+      <div class="ph-row">
+        <span class="ph-item">${c.ty==='interno'?'Interno — Soventix':`Externo — ${emp?.name||'—'}`}</span>
+      </div>
+    </div>
+    <div class="ig">
+      <div class="ic"><label>${c.nat==='extranjero'?'Pasaporte':'Cédula'}</label><span>${c.ced||'—'}</span></div>
+      ${c.nat==='extranjero'?`<div class="ic"><label>Permiso de Trabajo</label><span>${(c.docs||[]).find(d=>d.cat==='Permiso de Trabajo')?.nm||'—'}</span></div>`:''}
+      <div class="ic"><label>Teléfono</label><span>${c.ph||'—'}</span></div>
+      ${c.em?`<div class="ic"><label>Correo</label><span style="word-break:break-all">${c.em}</span></div>`:''}
+      <div class="ic"><label>Empresa</label><span>${emp?.name||'—'}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+      ${ce?`<button class="btn b-s b-sm" onclick="formPp('${c.id}')">Editar colaborador</button>`:''}
+      ${canUpload?`<button class="btn b-p b-sm" onclick="formAddDoc('${c.id}')">+ Subir documento</button>`:''}
+    </div>
+    <div class="tabs">
+      <div class="tab on" onclick="ppT('docs',this,'${c.id}')">Documentación</div>
+      <div class="tab" onclick="ppT('hist',this,'${c.id}')">Historial</div>
+    </div>
+    <div id="ppTab">${dH}</div>`;
+  CV='ppd';
+};
+
+window.ppT=function(k,b,pid){
+  b.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));b.classList.add('on');
+  if(k==='docs'){
+    const c=(S.g('people')||[]).find(x=>x.id===pid);if(!c)return;
+    // Re-render docs section
+    const docs=c.docs||[];let dH='';
+    if(ROLE==='viewer'){
+      dH='<p style="color:var(--t3);font-size:13px;background:#f9fafb;border-radius:10px;padding:14px">No tienes permisos para ver la documentación de colaboradores.</p>';
+    }else{
+      const byCategory={};docs.forEach(d=>{if(!byCategory[d.cat])byCategory[d.cat]=[];byCategory[d.cat].push(d)});
+      const globalCats=['Cédula','Pasaporte','Permiso de Trabajo','TSS'];
+      const extraCats=Object.keys(byCategory).filter(cat=>!globalCats.includes(cat));
+      const renderCat=(cat,docList)=>docList.map(d=>{const st=docStatus(d);const daysLeft=d.exp&&!isX(d.exp)?Math.ceil((new Date(d.exp)-new Date())/864e5):null;return`<div class="doc"><div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${st.cls==='bg-g'?'var(--pri)':st.cls==='bg-y'?'var(--yel)':'var(--red)'}"></div><div style="flex:1;min-width:0"><span style="font-size:13px;font-weight:600;display:block">${d.nm}</span><span style="font-size:11px;color:var(--t3)">${d.cat}${d.exp?' · vence '+fd(d.exp)+(daysLeft!==null?` (${daysLeft}d)`:''): ''}</span></div><span class="badge ${st.cls}">${st.txt}</span></div>`;}).join('');
+      dH+=`<p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:18px">Requisitos mínimos Soventix</p>`;
+      globalCats.forEach(cat=>{if(byCategory[cat])dH+=renderCat(cat,byCategory[cat]);else if((cat==='Cédula'&&c.nat!=='extranjero')||(cat==='Pasaporte'&&c.nat==='extranjero')||(cat==='Permiso de Trabajo'&&c.nat==='extranjero')||cat==='TSS'){dH+=`<div class="doc" style="opacity:.5"><div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--red)"></div><div style="flex:1"><span style="font-size:13px;font-weight:600">${cat}</span><span style="font-size:11px;color:var(--t3);display:block">Faltante</span></div><span class="badge bg-r">Faltante</span></div>`;}});
+      if(extraCats.length){dH+=`<p style="font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;margin-top:18px">Documentación adicional</p>`;extraCats.forEach(cat=>dH+=renderCat(cat,byCategory[cat]));}
+      if(!docs.length)dH='<p style="color:var(--t3);font-size:13px">Sin documentos cargados.</p>';
+    }
+    $('ppTab').innerHTML=dH;
+  }else{
+    // Historial del colaborador
+    const c=(S.g('people')||[]).find(x=>x.id===pid);if(!c)return;
+    const logs=(S.g('log')||[]).filter(l=>l.m.toLowerCase().includes((c.fn+' '+c.ln).toLowerCase())).slice(0,30);
+    $('ppTab').innerHTML=`<div style="margin-top:4px">${logs.map(l=>`<div class="hist"><h4>${l.m}</h4><small>${new Date(l.ts).toLocaleString('es-DO')} · ${l.by}</small></div>`).join('')||'<div class="empty">Sin historial de cambios para este colaborador</div>'}</div>`;
+  }
+};
+
+/* ────────────────────────────────────────────────
+   CONFIGURACIÓN
+──────────────────────────────────────────────── */
+
+
+V.config=function(){
+  $('pg').innerHTML=`
+    <h1 style="font-size:28px;font-weight:800;letter-spacing:-.04em;margin-bottom:24px">Configuración</h1>
+    <div class="card" style="padding:20px;margin-bottom:16px">
+      <p style="font-size:15px;font-weight:700;margin-bottom:10px">Rol de vista</p>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px">Previsualiza el sistema con distintos permisos.</p>
+      <div class="fg" style="max-width:300px"><label class="fl">Rol activo</label><select class="fc" id="cfR" onchange="setRole(this.value)"><option value="pm">Project Manager / Site Manager</option><option value="viewer">Viewer General Interno</option><option value="empresa">Subcontratista (ElectroSolar RD)</option><option value="client">Cliente (Metaldom)</option></select></div>
+    </div>
+    <div class="card" style="padding:20px;margin-bottom:16px">
+      <p style="font-size:15px;font-weight:700;margin-bottom:4px">Categorías de documentación</p>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px">Usadas para clasificar certificados, permisos y requisitos.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px" id="catL"></div>
+      <div style="display:flex;gap:8px"><input class="fc" id="newCI" placeholder="Nueva categoría..." style="flex:1;min-width:0"><button class="btn b-s b-sm" onclick="addGC()">Agregar</button></div>
+    </div>
+    <div class="card" style="padding:20px;margin-bottom:16px">
+      <p style="font-size:15px;font-weight:700;margin-bottom:4px">Historial general del sistema</p>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px">Registro de acciones recientes.</p>
+      <div id="genLog"></div>
+    </div>
+    <div class="card" style="padding:20px">
+      <p style="font-size:15px;font-weight:700;color:var(--red);margin-bottom:8px">Zona de riesgo</p>
+      <button class="btn b-d b-sm" onclick="resetAll()">Restaurar datos de demostración</button>
+    </div>`;
+  $('cfR')&&($('cfR').value=ROLE);
+  rCats();
+  const logs=(S.g('log')||[]).slice(0,15);
+  $('genLog').innerHTML=logs.map(l=>`<div class="hist"><h4>${l.m}</h4><small>${new Date(l.ts).toLocaleString('es-DO')} · ${l.by}</small></div>`).join('')||'<div class="empty">Sin registros</div>';
+};
+function rCats(){
+  const cats=S.g('docCats')||[];const el=$('catL');if(!el)return;
+  const fixed=['Cédula','Pasaporte','Permiso de Trabajo','TSS'];
+  el.innerHTML=cats.map(c=>`<span class="badge bg-gr" style="padding:6px 12px;font-size:12px">${c}${!fixed.includes(c)?` <span style="cursor:pointer;opacity:.5;margin-left:3px" onclick="rmCat('${c}')">✕</span>`:''}</span>`).join('');
+}
+window.addGC=function(){const v=$('newCI')?.value.trim();if(!v)return;const c=S.g('docCats')||[];if(c.includes(v)){toast('Ya existe');return}c.push(v);S.s('docCats',c);$('newCI').value='';rCats();toast('Categoría creada','ok')};
+window.rmCat=function(c){S.s('docCats',(S.g('docCats')||[]).filter(x=>x!==c));rCats()};
+
+/* ────────────────────────────────────────────────
+   FORMS
+──────────────────────────────────────────────── */
+// Category search field
+function catSF(id,sel,exc){
+  const cats=(S.g('docCats')||[]).filter(c=>!(exc||[]).includes(c)&&!(sel||[]).includes(c));
+  return`<div class="cat-search-wrap" id="${id}_w"><input class="fc" id="${id}_in" placeholder="Buscar o crear categoría..." autocomplete="off" onfocus="openCD('${id}')" oninput="filterCD('${id}')"><div class="cat-dropdown" id="${id}_dd">${cats.map(c=>`<div class="cat-opt" onclick="selCD('${id}','${c}')">${c}</div>`).join('')}<div class="cat-new" onclick="newCD('${id}')">+ Crear nueva</div></div></div>`;
+}
+window.openCD=id=>{$(`${id}_dd`).classList.add('open');filterCD(id)};
+window.filterCD=id=>{const q=$(`${id}_in`)?.value.toLowerCase();$(`${id}_dd`)?.querySelectorAll('.cat-opt').forEach(o=>o.style.display=o.textContent.toLowerCase().includes(q?q:'')?'':'none')};
+window.selCD=(id,cat)=>{if($(`${id}_in`))$(`${id}_in`).value=cat;$(`${id}_dd`)?.classList.remove('open');if(window._onCS)window._onCS(id,cat)};
+window.newCD=id=>{const v=$(`${id}_in`)?.value.trim();if(!v){toast('Escribe un nombre');return}const c=S.g('docCats')||[];if(!c.includes(v)){c.push(v);S.s('docCats',c)}toast('"'+v+'" lista','ok');selCD(id,v)};
+document.addEventListener('click',e=>{document.querySelectorAll('.cat-dropdown.open').forEach(dd=>{if(!dd.closest('.cat-search-wrap').contains(e.target))dd.classList.remove('open')})});
+
+// Project form
+let _pR=[];
+window.formPj=function(id){
+  _pR=[];let p=null;if(id)p=(S.g('projects')||[]).find(x=>x.id===id);if(p)_pR=[...(p.reqs||[])];
+  const tiOpts=['techo','suelo'].map(v=>`<option value="${v}" ${p?.ti===v?'selected':''}>${tiL[v]||v}</option>`).join('');
+  const b=`<input type="hidden" id="fPI" value="${id||''}">
+    <div class="fr">
+      <div class="fg"><label class="fl">Nombre <em>*</em></label><input class="fc" id="fPN" value="${p?.name||''}"></div>
+      <div class="fg"><label class="fl">Ubicación / Región</label><input class="fc" id="fPL" value="${p?.loc||''}"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Potencia (kWp)</label><input class="fc" id="fPK" type="number" value="${p?.kwp||''}"></div>
+      <div class="fg"><label class="fl">Tipo de instalación</label><select class="fc" id="fPTi">${tiOpts}</select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Project Manager</label><input class="fc" id="fPPM" value="${p?.pm||''}"></div>
+      <div class="fg"><label class="fl">Site Manager</label><input class="fc" id="fPSM" value="${p?.sm||''}"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Cliente (nombre)</label><input class="fc" id="fPCN" value="${p?.clName||''}" placeholder="Ej. Metaldom"></div>
+      <div class="fg"><label class="fl">Estado</label><select class="fc" id="fPS"><option value="activo" ${p?.st==='activo'?'selected':''}>Activo</option><option value="cerrado" ${p?.st==='cerrado'?'selected':''}>Cerrado</option></select></div>
+    </div>
+    <hr class="sep">
+    <div class="sep-t">Requisitos adicionales del cliente</div>
+    <div class="sep-s">Identificación y TSS son siempre obligatorios. Agrega requisitos extra aquí.</div>
+    <div id="pRS" style="margin-top:12px"></div>
+    <div id="pRL" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px">${_pR.map(r=>`<span class="badge bg-b" style="cursor:pointer" onclick="rmPR('${r}')">${r} ✕</span>`).join('')}</div>`;
+  modal(id?'Editar Proyecto':'Nuevo Proyecto',b,`<button class="btn b-s" onclick="cm('oM')">Cancelar</button><button class="btn b-p" onclick="savePj()">Guardar</button>`,true);
+  setTimeout(()=>{
+    $('pRS').innerHTML=catSF('pR',_pR,['Cédula','Pasaporte','Permiso de Trabajo','TSS']);
+    window._onCS=(sid,cat)=>{if(sid==='pR'&&!_pR.includes(cat)){_pR.push(cat);$('pRL').innerHTML=_pR.map(r=>`<span class="badge bg-b" style="cursor:pointer" onclick="rmPR('${r}')">${r} ✕</span>`).join('');$('pR_in').value='';$('pRS').innerHTML=catSF('pR',_pR,['Cédula','Pasaporte','Permiso de Trabajo','TSS'])}};
+  },50);
+};
+window.rmPR=r=>{_pR=_pR.filter(x=>x!==r);$('pRL').innerHTML=_pR.map(x=>`<span class="badge bg-b" style="cursor:pointer" onclick="rmPR('${x}')">${x} ✕</span>`).join('');$('pRS').innerHTML=catSF('pR',_pR,['Cédula','Pasaporte','Permiso de Trabajo','TSS'])};
+window.savePj=function(){
+  const nm=$('fPN')?.value.trim();if(!nm){toast('Nombre obligatorio','err');return}
+  const pjs=S.g('projects')||[];const id=$('fPI').value;
+  const d={name:nm,loc:$('fPL').value,kwp:+$('fPK').value||0,ti:$('fPTi').value,pm:$('fPPM').value,sm:$('fPSM').value,clName:$('fPCN').value,st:$('fPS').value,reqs:[..._pR]};
+  if(id){const i=pjs.findIndex(x=>x.id===id);if(i>=0){d.id=id;d.empresas=pjs[i].empresas||[];pjs[i]=d}}else{d.id=S.id();d.empresas=[];pjs.push(d)}
+  S.s('projects',pjs);addLog(id?`Proyecto editado: ${nm}`:`Proyecto creado: ${nm}`);cm('oM');toast(id?'Actualizado':'Proyecto creado','ok');
+  if(CV==='projects')V.projects();else V.pjd(id||d.id);
+};
+
+// Empresa form
+window.formEmp=function(id){
+  let e=null;if(id)e=(S.g('empresas')||[]).find(x=>x.id===id);
+  const dis=id&&!e?.soventix?`<hr class="sep"><div class="sep-t" style="color:var(--red)">Zona de riesgo</div><div class="sep-s">Deshabilitar marca la empresa como inactiva.</div><button class="btn b-d b-sm" style="margin-top:10px" onclick="startDis('emp','${id}','${(e?.name||'').replace(/'/g,'')}')">Deshabilitar</button>`:'';
+  modal(id?'Editar Empresa':'Nueva Empresa',`<input type="hidden" id="fEI" value="${id||''}">
+    <div class="fr">
+      <div class="fg"><label class="fl">Nombre <em>*</em></label><input class="fc" id="fEN" value="${e?.name||''}"></div>
+      <div class="fg"><label class="fl">RNC</label><input class="fc" id="fER" value="${e?.rnc||''}"></div>
+    </div>
+    <div class="fg"><label class="fl">Rep. legal</label><input class="fc" id="fERep" value="${e?.rep||''}"></div>
+    <hr class="sep"><div class="sep-t">Contacto principal</div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Nombre</label><input class="fc" id="fECN" value="${e?.ctN||''}"></div>
+      <div class="fg"><label class="fl">Teléfono</label><input class="fc" id="fECP" value="${e?.ctP||''}"></div>
+    </div>
+    <div class="fg"><label class="fl">Correo</label><input class="fc" id="fECE" value="${e?.ctE||''}" type="email"></div>${dis}`,
+    `<button class="btn b-s" onclick="cm('oM')">Cancelar</button><button class="btn b-p" onclick="saveEmp()">Guardar</button>`);
+};
+window.saveEmp=function(){
+  const nm=$('fEN')?.value.trim();if(!nm){toast('Nombre obligatorio','err');return}
+  const emps=S.g('empresas')||[];const id=$('fEI').value;
+  const d={name:nm,rnc:$('fER').value,rep:$('fERep').value,ctN:$('fECN').value,ctP:$('fECP').value,ctE:$('fECE').value};
+  if(id){const i=emps.findIndex(x=>x.id===id);if(i>=0){d.id=id;d.disabled=emps[i].disabled;d.soventix=emps[i].soventix;emps[i]=d}}else{d.id=S.id();emps.push(d)}
+  S.s('empresas',emps);addLog(id?`Empresa editada: ${nm}`:`Empresa creada: ${nm}`);cm('oM');toast(id?'Actualizado':'Empresa registrada','ok');
+  if(CV==='empresas')V.empresas();else if(CV==='empd')V.empd(id||d.id);
+};
+
+// Collaborator form
+window.formPp=function(id,defaultEmpId){
+  let c=null;if(id)c=(S.g('people')||[]).find(x=>x.id===id);
+  const emps=S.g('empresas')||[];
+  const empO='<option value="">Seleccionar empresa...</option>'+emps.map(e=>`<option value="${e.id}" ${(c?.sub||defaultEmpId||'')===(e.id)?'selected':''}>${e.name}</option>`).join('');
+  const tss=(c?.docs||[]).find(d=>d.cat==='TSS');
+  const extra=(c?.docs||[]).filter(d=>!['Cédula','Pasaporte','Permiso de Trabajo','TSS'].includes(d.cat));
+  const cats=(S.g('docCats')||[]).filter(x=>!['Cédula','Pasaporte','Permiso de Trabajo','TSS'].includes(x));
+  let dH=extra.map(d=>{const eid='e_'+S.id();return`<div class="doc" id="${eid}" style="margin-bottom:10px"><div style="flex:1"><div style="display:flex;gap:7px;margin-bottom:7px"><select class="fc" data-role="cat" style="flex:1"><option value="">Categoría...</option>${cats.map(x=>`<option ${x===d.cat?'selected':''}>${x}</option>`).join('')}</select><button class="btn b-g" style="padding:4px 8px" onclick="this.closest('.doc').remove()">${I.x}</button></div><div style="display:flex;gap:7px"><input class="fc" data-role="nm" value="${d.nm||''}" placeholder="Nombre archivo" style="flex:1"><input class="fc" data-role="exp" type="date" value="${d.exp||''}" style="width:136px"></div></div></div>`;}).join('');
+  const dis=id?`<hr class="sep"><div class="sep-t" style="color:var(--red)">Zona de riesgo</div><button class="btn b-d b-sm" style="margin-top:10px" onclick="startDis('pp','${id}','${((c?.fn||'')+' '+(c?.ln||'')).replace(/'/g,'')}')">Deshabilitar colaborador</button>`:'';
+  const isExt=c?c.nat==='extranjero':false;
+  modal(id?'Editar Colaborador':'Nuevo Colaborador',`<input type="hidden" id="fCPI" value="${id||''}">
+    <div class="fr">
+      <div class="fg"><label class="fl">Nombre <em>*</em></label><input class="fc" id="fCPFn" value="${c?.fn||''}"></div>
+      <div class="fg"><label class="fl">Apellidos <em>*</em></label><input class="fc" id="fCPLn" value="${c?.ln||''}"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Nacionalidad</label><select class="fc" id="fCPNat" onchange="toggleNat(this.value)"><option value="dominicano" ${!isExt?'selected':''}>Dominicano</option><option value="extranjero" ${isExt?'selected':''}>Extranjero</option></select></div>
+      <div class="fg"><label class="fl" id="fCPCedL">${isExt?'Número de pasaporte':'Cédula'} <em>*</em></label><input class="fc" id="fCPCed" value="${c?.ced||''}" placeholder="${isExt?'Nro. pasaporte':'001-0000000-0'}"></div>
+    </div>
+    <div class="fg" id="fCPPermG" style="${isExt?'':'display:none'}">
+      <label class="fl">Permiso de trabajo — vencimiento</label>
+      <input class="fc" id="fCPPerm" type="date" value="${(c?.docs||[]).find(d=>d.cat==='Permiso de Trabajo')?.exp||''}">
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Tipo</label><select class="fc" id="fCPTy" onchange="$('fCPSubG').style.display=this.value==='externo'?'':'none'"><option value="externo" ${c?.ty!=='interno'?'selected':''}>Externo</option><option value="interno" ${c?.ty==='interno'?'selected':''}>Interno (Soventix)</option></select></div>
+      <div class="fg" id="fCPSubG" style="${c?.ty==='interno'?'display:none':''}"><label class="fl">Empresa <em>*</em></label><select class="fc" id="fCPSub">${empO}</select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Teléfono</label><input class="fc" id="fCPPh" value="${c?.ph||''}"></div>
+      <div class="fg"><label class="fl">Correo</label><input class="fc" id="fCPEm" value="${c?.em||''}" type="email"></div>
+    </div>
+    <hr class="sep"><div class="sep-t">Documentación obligatoria</div>
+    <div class="sep-s">Identificación + TSS requeridos para cualquier proyecto.</div>
+    <div class="fr" style="margin-top:12px">
+      <div class="fg"><label class="fl">Archivo cédula/pasaporte</label><input class="fc" id="fCPDId" value="${(c?.docs||[]).find(d=>d.cat==='Cédula'||d.cat==='Pasaporte')?.nm||''}" placeholder="identificacion.pdf"></div>
+      <div class="fg"><label class="fl">TSS — vencimiento</label><input class="fc" id="fCPDTss" type="date" value="${tss?.exp||''}"></div>
+    </div>
+    <hr class="sep"><div class="sep-t">Documentación adicional</div>
+    <div id="fCPDocs">${dH}</div>
+    <button class="btn b-g b-sm" style="width:100%;margin-top:8px;border:1.5px dashed var(--bd);border-radius:10px;justify-content:center" onclick="addDR()">+ Agregar documento</button>
+    ${dis}`,
+    `<button class="btn b-s" onclick="cm('oM')">Cancelar</button><button class="btn b-p" onclick="savePp()">Guardar</button>`,true);
+};
+window.toggleNat=function(v){
+  $('fCPCedL').textContent=(v==='extranjero'?'Número de pasaporte':'Cédula')+' *';
+  $('fCPCed').placeholder=v==='extranjero'?'Nro. pasaporte':'001-0000000-0';
+  $('fCPPermG').style.display=v==='extranjero'?'':'none';
+};
+window.addDR=function(){
+  const cats=(S.g('docCats')||[]).filter(x=>!['Cédula','Pasaporte','Permiso de Trabajo','TSS'].includes(x));
+  const eid='e_'+S.id();
+  $('fCPDocs').insertAdjacentHTML('beforeend',`<div class="doc" id="${eid}" style="margin-bottom:10px"><div style="flex:1"><div style="display:flex;gap:7px;margin-bottom:7px"><select class="fc" data-role="cat" style="flex:1"><option value="">Categoría...</option>${cats.map(c=>`<option>${c}</option>`).join('')}</select><button class="btn b-g" style="padding:4px 8px" onclick="this.closest('.doc').remove()">${I.x}</button></div><div style="display:flex;gap:7px"><input class="fc" data-role="nm" placeholder="Nombre archivo" style="flex:1"><input class="fc" data-role="exp" type="date" style="width:136px"></div></div></div>`);
+};
+window.savePp=function(){
+  const fn=$('fCPFn')?.value.trim(),ln=$('fCPLn')?.value.trim(),ced=$('fCPCed')?.value.trim();
+  if(!fn||!ln||!ced){toast('Completa los campos obligatorios','err');return}
+  const nat=$('fCPNat').value;
+  const ty=$('fCPTy').value;
+  const sub=ty==='interno'?'s0':($('fCPSub')?.value||'');
+  const pp=S.g('people')||[];const id=$('fCPI').value;
+  if(!id&&pp.find(c=>c.ced===ced)){toast('Identificación ya registrada','err');return}
+  const idCat=nat==='extranjero'?'Pasaporte':'Cédula';
+  const docs=[{id:S.id(),cat:idCat,nm:$('fCPDId').value||'identificacion.pdf',exp:''},{id:S.id(),cat:'TSS',nm:'tss.pdf',exp:$('fCPDTss').value||''}];
+  if(nat==='extranjero'&&$('fCPPerm').value)docs.push({id:S.id(),cat:'Permiso de Trabajo',nm:'permiso_trabajo.pdf',exp:$('fCPPerm').value});
+  document.querySelectorAll('#fCPDocs .doc').forEach(el=>{
+    const cat=el.querySelector('[data-role="cat"]')?.value||'';
+    const nm=el.querySelector('[data-role="nm"]')?.value||'';
+    const exp=el.querySelector('[data-role="exp"]')?.value||'';
+    if(cat)docs.push({id:S.id(),cat,nm:nm||cat,exp});
+  });
+  const d={fn,ln,ced,nat,ph:$('fCPPh').value,em:$('fCPEm').value,ty,sub,docs};
+  if(id){const i=pp.findIndex(c=>c.id===id);if(i>=0){d.id=id;d.disabled=pp[i].disabled;pp[i]=d}}else{d.id=S.id();pp.push(d)}
+  S.s('people',pp);addLog(id?`Colaborador editado: ${fn} ${ln}`:`Colaborador registrado: ${fn} ${ln}`);cm('oM');toast(id?'Actualizado':'Colaborador registrado','ok');
+  if(CV==='people')V.people();else if(CV==='ppd')V.ppd(id||d.id);else if(CV==='empd')V.empd(d.sub);
+};
+
+// Upload doc from empresa role
+window.formAddDoc=function(pid){
+  const cats=(S.g('docCats')||[]);
+  modal('Subir documento',`<input type="hidden" id="fDPid" value="${pid}">
+    <div class="fg"><label class="fl">Categoría <em>*</em></label><select class="fc" id="fDCat"><option value="">Seleccionar...</option>${cats.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Nombre del archivo</label><input class="fc" id="fDNm" placeholder="documento.pdf"></div>
+    <div class="fg"><label class="fl">Fecha de vencimiento (si aplica)</label><input class="fc" id="fDExp" type="date"></div>`,
+    `<button class="btn b-s" onclick="cm('oM')">Cancelar</button><button class="btn b-p" onclick="saveDoc()">Subir</button>`);
+};
+window.saveDoc=function(){
+  const cat=$('fDCat')?.value;if(!cat){toast('Selecciona categoría','err');return}
+  const pid=$('fDPid').value;const pp=S.g('people')||[];const i=pp.findIndex(c=>c.id===pid);
+  if(i>=0){if(!pp[i].docs)pp[i].docs=[];const existing=pp[i].docs.findIndex(d=>d.cat===cat);const doc={id:S.id(),cat,nm:$('fDNm').value||cat+'.pdf',exp:$('fDExp').value||''};if(existing>=0)pp[i].docs[existing]=doc;else pp[i].docs.push(doc);S.s('people',pp);addLog(`Documento subido: ${cat}`)}
+  cm('oM');toast('Documento subido','ok');V.ppd(pid);
+};
+
+// Disable entity
+window.startDis=function(type,id,name){
+  cm('oM');setTimeout(()=>{
+    $('cfB').innerHTML=`<div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:10px">Deshabilitar</div><p style="font-size:14px;color:var(--t2);margin-bottom:18px;line-height:1.7">Estás a punto de deshabilitar <b>${name}</b>. Escribe <b style="color:var(--red)">confirmar</b>:</p><input class="fc" id="disIn" placeholder='confirmar' style="text-align:center;margin-bottom:16px"><div style="display:flex;gap:10px;justify-content:center"><button class="btn b-s" onclick="cm('oC')">Cancelar</button><button class="btn b-d" id="disBtn" style="opacity:.3;pointer-events:none" onclick="execDis('${type}','${id}')">Deshabilitar</button></div>`;
+    om('oC');
+    setTimeout(()=>{const inp=$('disIn');if(inp){inp.focus();inp.addEventListener('input',()=>{const ok=inp.value.toLowerCase()==='confirmar';$('disBtn').style.opacity=ok?'1':'.3';$('disBtn').style.pointerEvents=ok?'all':'none'})}},100);
+  },100);
+};
+window.execDis=function(type,id){
+  const map={emp:'empresas',pp:'people'};const k=map[type];
+  if(k){const a=S.g(k)||[];const i=a.findIndex(x=>x.id===id);if(i>=0){a[i].disabled=true;S.s(k,a)}}
+  cm('oC');toast('Deshabilitado');addLog(`Entidad deshabilitada (id: ${id})`);
+  if(type==='emp')V.empresas();else V.people();
+};
+window.resetAll=function(){
+  confirm2('¿Restaurar datos?','Se borrarán todos los cambios y se cargarán los datos de demostración.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('sv3_')).forEach(k=>localStorage.removeItem(k));seed();setRole('pm');toast('Datos restaurados','ok')});
+};
+
+/* ═══════════════════════════════════════════════════
+   TOOLTIPS (sidebar mini mode)
+═══════════════════════════════════════════════════ */
+(function(){
+  const tip=document.getElementById('sbTip');if(!tip)return;
+  document.querySelectorAll('.sb-btn[data-tip]').forEach(btn=>{
+    const text=btn.getAttribute('data-tip');
+    btn.addEventListener('mouseenter',()=>{
+      const sb=document.getElementById('sb');
+      if(!sb||!sb.classList.contains('mini'))return;
+      const z=window.innerWidth>=769?1.25:1;
+      const rect=btn.getBoundingClientRect(),sbRect=sb.getBoundingClientRect();
+      tip.textContent=text;tip.style.left=(sbRect.right/z+10)+'px';tip.style.top=((rect.top+rect.height/2)/z)+'px';tip.style.transform='translateY(-50%)';tip.style.opacity='1';
+    });
+    btn.addEventListener('mouseleave',()=>{tip.style.opacity='0'});
+  });
+})();
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+if(S.g('seedV')!=='v8.0'){
+  Object.keys(localStorage).filter(k=>k.startsWith('sv3_')).forEach(k=>localStorage.removeItem(k));
+}
+seed();
+S.s('seedV','v8.0');
+setRole('pm');
+</script>
+</body>
+</html>
