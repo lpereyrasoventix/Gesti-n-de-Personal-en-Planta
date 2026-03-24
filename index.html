@@ -151,7 +151,7 @@ textarea.fc{resize:vertical;min-height:60px}
 .f-btn.on{background:var(--tx);border-color:var(--tx)}
 .f-btn.on svg{stroke:#fff}
 .f-btn svg{width:17px;height:17px;stroke:var(--t2);stroke-width:1.6;fill:none}
-.f-drop{position:absolute;top:calc(100% + 6px);right:0;z-index:50;background:var(--sf);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.14);min-width:220px;max-height:320px;overflow-y:auto;display:none;animation:mIn .2s var(--ease)}
+.f-drop{position:absolute;top:calc(100% + 6px);right:0;z-index:5000;background:var(--sf);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.14);min-width:220px;max-height:320px;overflow-y:auto;display:none;animation:mIn .2s var(--ease)}
 .f-drop.open{display:block}
 .f-drop-h{padding:10px 14px 5px;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;border-top:1px solid rgba(0,0,0,.04)}
 .f-drop-h:first-child{border-top:none}
@@ -271,6 +271,22 @@ textarea.fc{resize:vertical;min-height:60px}
   #dhFilterRow select{width:100%!important;min-width:unset!important}
   /* A-card top: stack */
   .a-top{flex-wrap:wrap;gap:8px}
+  /* Filter dropdown becomes fixed bottom sheet on mobile */
+  .f-drop.open{
+    position:fixed!important;
+    bottom:calc(60px + env(safe-area-inset-bottom))!important;
+    left:0!important;right:0!important;top:auto!important;
+    border-radius:20px 20px 0 0!important;
+    max-height:70vh!important;
+    min-width:unset!important;
+    z-index:8000!important;
+    box-shadow:0 -4px 32px rgba(0,0,0,.18)!important;
+    animation:slideUp .3s var(--spring)!important;
+    padding-bottom:4px;
+  }
+  .f-drop-i{padding:14px 20px;font-size:15px}
+  .f-drop-h{padding:14px 20px 6px;font-size:11px}
+  .f-drop-clr{padding:14px 20px;font-size:14px}
 }
 @media(min-width:769px){.mob-cards{display:none!important}.bn{display:none!important}}
 @media(max-width:380px){
@@ -464,13 +480,21 @@ function modal(t,b,f,w){
 function closeSb(){$('sb').classList.remove('mob');document.body.style.overflow=''}
 let _sbMini=false;
 function togSb(){const s=$('sb');if(window.innerWidth<768){if(s.classList.contains('mob')){closeSb()}else{s.classList.add('mob');document.body.style.overflow='hidden'}}else{_sbMini=!_sbMini;s.classList.toggle('mini',_sbMini);$('mn').classList.toggle('mini',_sbMini)}}
-document.addEventListener('click',e=>{if(!e.target.closest('.f-btn')&&!e.target.closest('.f-drop'))document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'))});
-function togDrop(id){const el=$(id);if(!el)return;const o=el.classList.contains('open');document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'));if(!o)el.classList.add('open')}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.f-btn')&&!e.target.closest('.f-drop')){
+    document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'));
+  }
+  if(e.target.closest('.f-drop')&&(e.target.closest('.f-drop-i')||e.target.closest('.f-drop-clr'))){
+    setTimeout(()=>document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open')),100);
+  }
+});
+function togDrop(id){
+  const el=$(id);if(!el)return;
+  const o=el.classList.contains('open');
+  document.querySelectorAll('.f-drop').forEach(d=>d.classList.remove('open'));
+  if(!o)el.classList.add('open');
+}
 
-/* ═══════════════════════════════════════════════════
-   ROLES & STATE
-═══════════════════════════════════════════════════ */
-let ROLE='pm',CV='projects',CPJ=null;
 const RN={pm:'PM / SM',viewer:'Viewer Interno',empresa:'Empresa (ElectroSolar RD)',client:'Cliente (Metaldom)'};
 const EMPRESA_ID='s1'; // Simulated: when role=empresa, this empresa is "logged in"
 
@@ -898,6 +922,20 @@ V.pjd=function(id){
 
 const PT={};
 function pT(k,b){b.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));b.classList.add('on');PT[k]()}
+function goBackToHist(){
+  V.pjd(CPJ);
+  // After V.pjd renders, activate the Histórico tab
+  setTimeout(()=>{
+    const tabs=document.querySelectorAll('.tab');
+    let histTab=null;
+    tabs.forEach(t=>{if(t.textContent.trim()==='Histórico')histTab=t;});
+    if(histTab){
+      histTab.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+      histTab.classList.add('on');
+      PT.hist();
+    }
+  },20);
+}
 
 PT.emps=function(){
   const p=(S.g('projects')||[]).find(x=>x.id===CPJ);if(!p)return;
@@ -1074,7 +1112,7 @@ window.showDH=function(ds){
   });
 
   $('pg').innerHTML=`
-    <button class="bk" onclick="PT.hist();CV='pjd'">${I.back} Histórico</button>
+    <button class="bk" onclick="goBackToHist()">${I.back} Histórico</button>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px">
       <div>
         <h1 style="font-size:22px;font-weight:800;letter-spacing:-.03em;text-transform:capitalize">${dateLabel}</h1>
